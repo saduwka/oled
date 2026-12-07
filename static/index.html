@@ -1,40 +1,20 @@
 <!DOCTYPE html>
-<html lang="ru" class="h-full">
+<html lang="ru">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0a1012" />
+  <meta name="theme-color" content="#000000" />
   <title>SADU OS — Monitor</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="/favicon.svg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <script src="/vendor/tailwind.js"></script>
-  <style type="text/tailwindcss">
-    @theme {
-      --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-      --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-      --color-sadu-bg: #0a1012;
-      --color-sadu-surface: #121a1d;
-      --color-sadu-elevated: #182125;
-      --color-sadu-line: #2a363b;
-      --color-sadu-text: #e8f0f2;
-      --color-sadu-muted: #8b9a9f;
-      --color-sadu-accent: #4fd1c5;
-      --color-sadu-ok: #3ddc84;
-      --color-sadu-warn: #f0b429;
-      --color-sadu-bad: #ff5d5d;
-    }
-  </style>
   <link rel="stylesheet" href="/style.css" />
 </head>
-<body class="h-full overflow-hidden bg-sadu-bg font-sans text-sadu-text antialiased">
+<body>
   <div id="power-off" class="power-off hidden" aria-hidden="true">
-    <span class="font-display tracking-[0.2em]">SADU OS</span>
+    <span class="power-off-brand">SADU OS</span>
   </div>
 
   <div id="scroll-banner" class="scroll-banner hidden" aria-live="polite">
@@ -42,13 +22,13 @@
   </div>
 
   <div id="stage" class="stage">
-    <header class="topbar rounded-2xl border border-sadu-line/80 bg-sadu-surface/90 px-3 py-2 shadow-[0_10px_40px_rgba(0,0,0,0.25)] backdrop-blur-md">
+    <header class="topbar">
       <div class="brand-pill" id="brandReload" role="button" tabindex="0" title="Reload">
         <span class="dot"></span>
-        <span class="brand-name font-display">SADU</span>
+        <span class="brand-name">SADU</span>
       </div>
       <div class="clock-inline">
-        <span class="clock-time font-display" id="clockTime">--:--</span>
+        <span class="clock-time" id="clockTime">--:--</span>
         <span class="clock-meta" id="city">—</span>
       </div>
       <div class="weather-shell">
@@ -63,7 +43,7 @@
           <div class="weather-lottie" id="weatherLottie" aria-hidden="true"></div>
         </div>
         <div class="weather-inline">
-          <span class="weather-temp font-display" id="temp">—°</span>
+          <span class="weather-temp" id="temp">—°</span>
           <span class="cond" id="cond">—</span>
           <span class="weather-extra">
             <span class="wvalue" id="humidity">—</span>
@@ -85,22 +65,22 @@
             <div class="metric-list">
               <div class="metric-row">
                 <span class="metric-label">CPU</span>
-                <span class="metric-value font-display" id="cpuVal">0%</span>
+                <span class="metric-value" id="cpuVal">0%</span>
                 <div class="metric-bar"><i class="bar-fill cpu" id="cpuBar" style="width:0%"></i></div>
               </div>
               <div class="metric-row">
                 <span class="metric-label">RAM</span>
-                <span class="metric-value font-display" id="ramVal">0%</span>
+                <span class="metric-value" id="ramVal">0%</span>
                 <div class="metric-bar"><i class="bar-fill ram" id="ramBar" style="width:0%"></i></div>
               </div>
               <div class="metric-row" id="tempItem">
                 <span class="metric-label">Temp</span>
-                <span class="metric-value font-display" id="tempVal">0°C</span>
+                <span class="metric-value" id="tempVal">0°C</span>
                 <div class="metric-bar metric-bar--ghost"></div>
               </div>
               <div class="metric-row hidden" id="fanRow">
                 <span class="metric-label">Fan</span>
-                <span class="metric-value font-display" id="fanVal">0%</span>
+                <span class="metric-value" id="fanVal">0%</span>
                 <div class="metric-bar metric-bar--ghost"></div>
               </div>
             </div>
@@ -130,7 +110,7 @@
           <div class="face face-front">
             <div class="panel-head">
               <span class="widget-title">Office</span>
-              <span class="office-summary font-display" id="officeSummary">—</span>
+              <span class="office-summary" id="officeSummary">—</span>
             </div>
             <ul class="office-front-list" id="officeFrontList" aria-label="app statuses"></ul>
             <div class="office-host-line" id="officeHostFront">—</div>
@@ -147,50 +127,52 @@
                 <div class="bar-row">
                   <div class="bar-label-row">
                     <span class="bar-label">CPU</span>
-                    <span class="bar-value font-display" id="officeCpuVal">0%</span>
+                    <span class="bar-value" id="officeCpuVal">0%</span>
                   </div>
                   <div class="bar-track"><div class="bar-fill cpu" id="officeCpuBar" style="width:0%"></div></div>
                 </div>
                 <div class="bar-row">
                   <div class="bar-label-row">
                     <span class="bar-label">RAM</span>
-                    <span class="bar-value font-display" id="officeRamVal">0%</span>
+                    <span class="bar-value" id="officeRamVal">0%</span>
                   </div>
                   <div class="bar-track"><div class="bar-fill ram" id="officeRamBar" style="width:0%"></div></div>
                 </div>
                 <div class="bar-row">
                   <div class="bar-label-row">
                     <span class="bar-label">Disk</span>
-                    <span class="bar-value font-display" id="officeDiskVal">0%</span>
+                    <span class="bar-value" id="officeDiskVal">0%</span>
                   </div>
                   <div class="bar-track"><div class="bar-fill disk" id="officeDiskBar" style="width:0%"></div></div>
                 </div>
                 <div class="bar-row" id="officeGpuRow">
                   <div class="bar-label-row">
                     <span class="bar-label" id="officeGpuLabel">GPU</span>
-                    <span class="bar-value font-display" id="officeGpuVal">—</span>
+                    <span class="bar-value" id="officeGpuVal">—</span>
                   </div>
                   <div class="bar-track"><div class="bar-fill gpu" id="officeGpuBar" style="width:0%"></div></div>
                 </div>
               </div>
               <div class="office-host-chips" id="officeHostChips"></div>
             </div>
-            <div class="office-stats" id="officeStats" aria-label="status counts"></div>
-            <div class="office-mode" id="officeMode">
-              <span class="office-mode-label">Legacy</span>
-              <div class="office-mode-seg" role="group" aria-label="Legacy markups">
-                <button type="button" class="office-mode-btn is-active" data-legacy-mode="markups">Markups</button>
-                <button type="button" class="office-mode-btn" data-legacy-mode="remote">Fast</button>
+            <div class="office-stats hidden" id="officeStats" aria-label="status counts" aria-hidden="true"></div>
+            <ul class="office-list" id="officeList"></ul>
+            <div class="office-bottom">
+              <div class="office-mode" id="officeMode">
+                <span class="office-mode-label">Legacy</span>
+                <div class="office-mode-seg" role="group" aria-label="Legacy markups">
+                  <button type="button" class="office-mode-btn is-active" data-legacy-mode="markups">Markups</button>
+                  <button type="button" class="office-mode-btn" data-legacy-mode="remote">Fast</button>
+                </div>
+              </div>
+              <div class="office-actions" id="officeActions">
+                <button type="button" class="office-chip office-chip-primary" data-office-action="start" data-office-id="all">Start all</button>
+                <button type="button" class="office-chip" data-office-action="restart" data-office-id="all">Restart all</button>
+                <button type="button" class="office-chip office-chip-danger" data-office-action="stop" data-office-id="all">Stop all</button>
+                <button type="button" class="office-chip office-chip-muted" data-office-action="sync" data-office-id="all">Sync deps</button>
               </div>
             </div>
-            <div class="office-actions" id="officeActions">
-              <button type="button" class="office-chip" data-office-action="start" data-office-id="all">Start all</button>
-              <button type="button" class="office-chip" data-office-action="restart" data-office-id="all">Restart all</button>
-              <button type="button" class="office-chip" data-office-action="stop" data-office-id="all">Stop all</button>
-              <button type="button" class="office-chip office-chip-muted" data-office-action="sync" data-office-id="all">Sync deps</button>
-            </div>
             <div class="office-error hidden" id="officeErrorBack"></div>
-            <ul class="office-list" id="officeList"></ul>
             <div class="office-env hidden" id="officeEnv" aria-hidden="true">
               <div class="office-env-head">
                 <div class="office-env-titles">
@@ -202,7 +184,7 @@
               <textarea class="office-env-editor" id="officeEnvEditor" spellcheck="false" autocomplete="off"></textarea>
               <div class="office-env-msg hidden" id="officeEnvMsg"></div>
               <div class="office-env-actions">
-                <button type="button" class="office-chip" id="officeEnvSave">Save</button>
+                <button type="button" class="office-chip office-chip-primary" id="officeEnvSave">Save</button>
                 <button type="button" class="office-chip" id="officeEnvSaveRestart">Save &amp; restart</button>
               </div>
             </div>
@@ -222,12 +204,12 @@
             </div>
             <div class="jira-hours">
               <div class="hour-day">
-                <span class="hour-value hour-value--lg font-display" id="jiraDay">—</span>
+                <span class="hour-value hour-value--lg" id="jiraDay">—</span>
                 <span class="hour-label">today</span>
               </div>
               <div class="hour-side">
-                <div class="hour-line"><span class="hour-value font-display" id="jiraWeek">—</span> <span class="hour-label">week</span></div>
-                <div class="hour-line"><span class="hour-value font-display" id="jiraMonth">—</span> <span class="hour-label">month</span> <span class="hour-period" id="jiraMonthPeriod"></span></div>
+                <div class="hour-line"><span class="hour-value" id="jiraWeek">—</span> <span class="hour-label">week</span></div>
+                <div class="hour-line"><span class="hour-value" id="jiraMonth">—</span> <span class="hour-label">month</span> <span class="hour-period" id="jiraMonthPeriod"></span></div>
               </div>
             </div>
           </div>
@@ -247,12 +229,12 @@
             </div>
             <div class="jira-hours">
               <div class="hour-day">
-                <span class="hour-value hour-value--lg font-display" id="jiraDayBack">—</span>
+                <span class="hour-value hour-value--lg" id="jiraDayBack">—</span>
                 <span class="hour-label">today</span>
               </div>
               <div class="hour-side">
-                <div class="hour-line"><span class="hour-value font-display" id="jiraWeekBack">—</span> <span class="hour-label">week</span></div>
-                <div class="hour-line"><span class="hour-value font-display" id="jiraMonthBack">—</span> <span class="hour-label">month</span> <span class="hour-period" id="jiraMonthPeriodBack"></span></div>
+                <div class="hour-line"><span class="hour-value" id="jiraWeekBack">—</span> <span class="hour-label">week</span></div>
+                <div class="hour-line"><span class="hour-value" id="jiraMonthBack">—</span> <span class="hour-label">month</span> <span class="hour-period" id="jiraMonthPeriodBack"></span></div>
               </div>
             </div>
           </div>
@@ -293,6 +275,12 @@
           </div>
           <div class="chat-error hidden" id="chatError" role="status" aria-live="polite"></div>
           <div class="ask-thread empty" id="askThread" data-empty="Спроси что угодно" aria-live="polite"></div>
+          <div class="ask-quick" id="askQuick" aria-label="Быстрые запросы">
+            <button type="button" class="ask-chip" data-ask-quick="Какая сейчас погода?">Погода</button>
+            <button type="button" class="ask-chip" data-ask-quick="Статус office фронтов">Office</button>
+            <button type="button" class="ask-chip" data-ask-quick="Сколько часов за неделю в Jira?">Часы Jira</button>
+            <button type="button" class="ask-chip" data-ask-quick="Что в работе в Jira?">Задачи</button>
+          </div>
           <div class="ask-images hidden" id="askImages" aria-live="polite"></div>
           <div class="ask-toolstrip hidden" id="askToolstrip" aria-live="polite"></div>
           <div class="chat-thinking hidden" id="chatThinking" role="status" aria-live="polite">
