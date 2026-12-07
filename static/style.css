@@ -46,10 +46,7 @@ html, body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background:
-        radial-gradient(1200px 600px at 12% -10%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 55%),
-        radial-gradient(900px 500px at 90% 0%, rgba(111, 195, 224, 0.08), transparent 50%),
-        linear-gradient(180deg, #0c1417 0%, var(--bg) 42%, #070b0d 100%);
+    background: var(--bg);
     color: var(--text);
     font-family: var(--font);
     font-size: var(--fs-md);
@@ -57,15 +54,6 @@ html, body {
     -webkit-tap-highlight-color: transparent;
 }
 
-body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    opacity: 0.035;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 #stage { position: relative; z-index: 1; }
 .ask-orb { z-index: 2; }
@@ -91,23 +79,25 @@ body::before {
     grid-area: header;
     display: grid;
     grid-template-columns: auto 1fr auto;
-    align-items: baseline;
+    align-items: center;
     gap: 12px;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
 }
 
 .brand-pill { cursor: pointer; display: flex; align-items: center; gap: 8px; }
 .brand-pill .dot {
     width: 8px;
     height: 8px;
-    border-radius: 50%;
+    border-radius: 999px;
     background: var(--accent);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent), 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 .brand-name {
     font-family: var(--font-display);
     font-size: 13px;
-    font-weight: 800;
-    letter-spacing: 0.14em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--text);
 }
@@ -116,14 +106,11 @@ body::before {
 .clock-time {
     font-family: var(--font-display);
     font-size: var(--fs-xl);
-    font-weight: 800;
-    letter-spacing: -0.04em;
+    font-weight: 300;
+    letter-spacing: -0.03em;
     font-variant-numeric: tabular-nums;
     line-height: 1;
-    background: linear-gradient(180deg, #fff 0%, #c9d8dc 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: var(--text);
 }
 .clock-meta {
     font-size: var(--fs-sm);
@@ -324,21 +311,17 @@ body::before {
 
 .panel {
     position: relative;
-    background: var(--panel);
-    border: 1px solid var(--panel-border);
+    background: var(--surface);
+    border: 0;
     border-radius: var(--radius);
     min-width: 0;
     min-height: 0;
-    padding: 14px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
     overflow: hidden;
-    box-shadow:
-        0 1px 0 rgba(255, 255, 255, 0.04) inset,
-        0 18px 40px rgba(0, 0, 0, 0.28);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    box-shadow: none;
 }
 .panel.system { flex: 0 0 auto; }
 .panel.office { flex: 1 1 auto; min-height: 0; }
@@ -369,11 +352,11 @@ body::before {
 }
 .widget-title {
     font-family: var(--font-display);
-    font-size: 11px;
+    font-size: 13px;
     color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.14em;
-    font-weight: 700;
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 600;
 }
 .widget-title.err { color: var(--bad); }
 .meta-ip { font-size: var(--fs-sm); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -667,11 +650,12 @@ body::before {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
 .chat-send {
-    border-radius: 12px;
+    border-radius: 999px;
     padding: 10px 14px;
-    background: linear-gradient(180deg, var(--accent) 0%, var(--accent) 100%);
-    color: #061014;
-    box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 22%, transparent);
+    min-height: 36px;
+    background: var(--accent);
+    color: #fff;
+    box-shadow: none;
 }
 .chat-thinking, .chat-error { font-size: calc(var(--chat-fs) * 0.85); color: var(--muted); }
 .chat-thinking {
