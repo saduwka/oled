@@ -660,6 +660,9 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     font-size: var(--fs-sm);
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
 .ask-chip:hover, .office-chip:hover, .office-row-btns button:hover {
@@ -1165,17 +1168,233 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 }
 
 @media (max-width: 900px), (orientation: portrait) {
-    html, body { overflow: auto; height: auto; }
-    .stage {
-        width: 100%; height: auto; min-height: 100dvh; overflow: auto;
-        grid-template-columns: 1fr; grid-template-rows: auto;
-        grid-template-areas: "header" "status" "work" "assistant";
+    :root {
+        --fs-xl: 40px;
+        --fs-lg: 22px;
+        --fs-md: 16px;
+        --fs-sm: 13px;
+        --gap: 10px;
+        --pad: 10px;
+        --radius: 18px;
+        --close-size: 44px;
+        --close-gap: 8px;
     }
-    .topbar { grid-template-columns: 1fr; }
-    .weather-inline { justify-content: flex-start; }
-    .panel.jira, .panel.chat { min-height: 360px; }
+
+    html, body {
+        overflow: auto;
+        height: auto;
+        min-height: 100dvh;
+        background: var(--bg);
+    }
+
+    .stage {
+        width: 100%;
+        height: auto;
+        min-height: 100dvh;
+        overflow: auto;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        grid-template-areas:
+            "header"
+            "status"
+            "work"
+            "assistant";
+        padding:
+            max(var(--pad), env(safe-area-inset-top))
+            max(var(--pad), env(safe-area-inset-right))
+            max(var(--pad), env(safe-area-inset-bottom))
+            max(var(--pad), env(safe-area-inset-left));
+    }
+
+    .stage.expand-office,
+    .stage.expand-system,
+    .stage.expand-jira,
+    .stage.expand-chat {
+        grid-template-columns: 1fr;
+    }
+
+    .topbar {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    .brand-name { letter-spacing: 0.06em; }
+    .clock-inline {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+        min-width: 0;
+    }
+    .clock-time {
+        font-size: var(--fs-xl);
+        line-height: 1;
+    }
+    .clock-meta {
+        max-width: 100%;
+    }
+
+    .weather-shell {
+        gap: 8px;
+        max-width: 42vw;
+    }
+    .weather-scene {
+        width: 52px;
+        height: 36px;
+    }
+    .weather-inline {
+        justify-content: flex-end;
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 0;
+    }
+    .weather-temp { font-size: 20px; }
+    .cond {
+        max-width: 36vw;
+        font-size: 12px;
+    }
+    .weather-extra { display: none !important; }
+
+    .col-status {
+        gap: var(--gap);
+        overflow: visible;
+    }
+
+    .panel {
+        padding: 14px;
+    }
+
+    .panel.system,
+    .panel.office,
+    .panel.jira,
+    .panel.chat {
+        min-height: 0;
+    }
+
+    .panel.jira { min-height: 320px; }
+    .panel.chat { min-height: min(70dvh, 640px); }
+
+    .stage.expand-system .col-status,
+    .stage.expand-office .col-status,
+    .stage.expand-jira .panel.jira,
+    .stage.expand-chat .panel.chat {
+        grid-area: auto;
+        width: 100%;
+        min-height: min(72dvh, 720px);
+    }
+
+    .stage.expand-system .panel.system,
+    .stage.expand-office .panel.office,
+    .stage.expand-jira .panel.jira,
+    .stage.expand-chat .panel.chat {
+        min-height: min(72dvh, 720px);
+    }
+
+    .stage.expand-system .panel.chat,
+    .stage.expand-office .panel.chat,
+    .stage.expand-jira .panel.chat {
+        display: flex !important;
+        min-height: min(52dvh, 480px);
+    }
+
+    .office-bars { grid-template-columns: 1fr 1fr; }
     .office-host-chips { grid-template-columns: 1fr 1fr; }
+
+    .office-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 12px;
+        min-height: 0;
+    }
+    .office-row-top {
+        width: 100%;
+    }
+    .office-row-btns {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    .office-row-btns button,
+    .office-chip,
+    .ask-chip,
+    .chat-send {
+        min-height: 44px;
+    }
+
+    .office-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .office-actions .office-chip {
+        width: 100%;
+        justify-self: stretch;
+        text-align: center;
+    }
+
+    .jira-hours {
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .issue-item {
+        grid-template-columns: 10px minmax(0, 1fr);
+        grid-template-rows: auto auto;
+    }
+    .issue-key { grid-column: 2; }
+    .issue-summary { grid-column: 2; }
+
+    .chat-dock {
+        position: sticky;
+        bottom: max(6px, env(safe-area-inset-bottom));
+        z-index: 3;
+    }
+
+    .ask-quick {
+        gap: 8px;
+        padding: 8px 0;
+    }
+    .ask-chip {
+        flex: 1 1 calc(50% - 8px);
+        text-align: center;
+    }
+
+    .panel-close {
+        width: var(--close-size);
+        height: var(--close-size);
+        font-size: 22px;
+    }
+
+    .scroll-banner {
+        padding-top: max(8px, env(safe-area-inset-top));
+    }
+
+    .ask-lightbox {
+        padding:
+            max(24px, env(safe-area-inset-top))
+            max(16px, env(safe-area-inset-right))
+            max(24px, env(safe-area-inset-bottom))
+            max(16px, env(safe-area-inset-left));
+    }
+}
+
+@media (max-width: 420px) {
+    :root { --fs-xl: 34px; }
+    .topbar {
+        grid-template-columns: 1fr auto;
+        grid-template-areas:
+            "brand weather"
+            "clock clock";
+        row-gap: 6px;
+    }
+    .brand-pill { grid-area: brand; }
+    .clock-inline { grid-area: clock; }
+    .weather-shell {
+        grid-area: weather;
+        max-width: none;
+    }
     .office-bars { grid-template-columns: 1fr; }
+    .office-actions { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
