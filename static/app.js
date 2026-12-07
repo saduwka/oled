@@ -120,6 +120,9 @@
   let llmPollTimer = null;
   let llmStatusTimer = null;
 
+  const BAR_WARN = 70;
+  const BAR_BAD = 90;
+
   function thresholdClass(kind, value) {
     const n = Number(value) || 0;
     if (kind === "cpu") {
@@ -143,6 +146,22 @@
       return "is-ok";
     }
     return "";
+  }
+
+  function barToneClass(value) {
+    const n = Number(value) || 0;
+    if (n >= BAR_BAD) return "is-bad";
+    if (n >= BAR_WARN) return "is-warn";
+    return "";
+  }
+
+  function setBarFill(el, value) {
+    if (!el) return;
+    const n = Math.max(0, Math.min(100, Number(value) || 0));
+    el.style.width = `${n}%`;
+    el.classList.remove("is-warn", "is-bad");
+    const tone = barToneClass(n);
+    if (tone) el.classList.add(tone);
   }
 
   function setMetricTone(el, kind, value) {
@@ -710,45 +729,39 @@
     const gpuUsedMb = offline ? 0 : Number(hs.gpu_mem_used_mb || 0);
     const gpuTotalMb = offline ? 0 : Number(hs.gpu_mem_total_mb || 0);
     if (els.officeCpuVal) els.officeCpuVal.textContent = `${cpu}%`;
-    if (els.officeCpuBar) els.officeCpuBar.style.width = `${Math.max(0, Math.min(100, cpu))}%`;
+    setBarFill(els.officeCpuBar, cpu);
     if (els.officeRamVal) {
       const used = hs.ram_used_mb != null ? `${hs.ram_used_mb}/${hs.ram_total_mb || 0} · ${ram}%` : `${ram}%`;
       els.officeRamVal.textContent = offline ? "—" : used;
     }
-    if (els.officeRamBar) els.officeRamBar.style.width = `${Math.max(0, Math.min(100, ram))}%`;
+    setBarFill(els.officeRamBar, ram);
     if (els.officeDiskVal) {
       const used = hs.disk_used_gb != null ? `${hs.disk_used_gb}/${hs.disk_total_gb || 0} GB · ${disk}%` : `${disk}%`;
       els.officeDiskVal.textContent = offline ? "—" : used;
     }
-    if (els.officeDiskBar) els.officeDiskBar.style.width = `${Math.max(0, Math.min(100, disk))}%`;
+    setBarFill(els.officeDiskBar, disk);
     if (els.officeGpuRow) {
       if (!gpuName) {
         els.officeGpuRow.classList.add("hidden");
       } else {
         els.officeGpuRow.classList.remove("hidden");
-        if (els.officeGpuLabel) els.officeGpuLabel.textContent = gpuShort || "GPU";
+        if (els.officeGpuLabel) els.officeGpuLabel.textContent = `${gpuShort || "GPU"} · util`;
         const usedGb = (gpuUsedMb / 1024).toFixed(1);
         const totalGb = (gpuTotalMb / 1024).toFixed(1);
         if (els.officeGpuVal) {
-          els.officeGpuVal.textContent = `${gpuUtil}% · ${usedGb}/${totalGb} GB · ${gpuTemp}°C`;
+          els.officeGpuVal.textContent = `${gpuUtil}% · VRAM ${usedGb}/${totalGb} GB · ${gpuTemp}°C`;
         }
-        if (els.officeGpuBar) {
-          els.officeGpuBar.style.width = `${Math.max(0, Math.min(100, gpuUtil || gpuMem))}%`;
-        }
+        setBarFill(els.officeGpuBar, gpuUtil);
       }
     }
     if (els.officeHostChips) {
       els.officeHostChips.innerHTML = "";
       const chips = offline
-        ? [["Load", "—"], ["Uptime", "—"], ["Disk", "—"]]
+        ? [["Load", "—"], ["Uptime", "—"]]
         : [
             ["Load", `${hs.load_1 ?? 0} / ${hs.load_5 ?? 0} / ${hs.load_15 ?? 0}`],
             ["Uptime", fmtUptime(hs.uptime_sec)],
-            ["Disk", `${hs.disk_used_gb ?? 0}/${hs.disk_total_gb ?? 0} GB`],
           ];
-      if (!offline && gpuName) {
-        chips.push(["GPU", `${gpuShort} · ${gpuTemp}°C`]);
-      }
       chips.forEach(([label, value]) => {
         const chip = document.createElement("div");
         chip.className = "office-host-chip";
@@ -820,7 +833,8 @@
         ["error", "Error", counts.error],
       ].forEach(([key, label, value]) => {
         const chip = document.createElement("div");
-        chip.className = `office-stat ${key}`;
+        const zero = Number(value) === 0;
+        chip.className = `office-stat ${key}${zero ? " is-zero" : ""}`;
         chip.innerHTML = `<div class="office-stat-label">${label}</div><div class="office-stat-value">${value}</div>`;
         els.officeStats.appendChild(chip);
       });
@@ -864,6 +878,10 @@
       const top = document.createElement("div");
       top.className = "office-row-top";
 
+      const statusDot = document.createElement("span");
+      statusDot.className = "office-row-status";
+      statusDot.setAttribute("aria-hidden", "true");
+
       const main = document.createElement("div");
       main.className = "office-row-main";
       const title = document.createElement("div");
@@ -871,23 +889,21 @@
       title.textContent = app.id;
       const meta = document.createElement("div");
       meta.className = "office-row-meta";
-      meta.textContent = `:${app.port}${app.dir ? " · " + app.dir : ""}`;
-      const detail = document.createElement("div");
-      detail.className = "office-row-detail";
       const bits = [];
+      if (app.port != null) bits.push(`:${app.port}`);
       if (app.detail) bits.push(app.detail);
       else if (app.id === "legacy") bits.push(legacyMarkups ? "markups" : "remote");
       if (app.mode && app.id === "legacy" && !(app.detail || "").includes(app.mode)) bits.push(app.mode);
       if (pids.length) bits.push(`pid ${pids.join(",")}`);
-      detail.textContent = bits.join(" · ") || "—";
+      meta.textContent = bits.join(" · ") || "—";
       main.appendChild(title);
       main.appendChild(meta);
-      main.appendChild(detail);
 
       const badge = document.createElement("span");
       badge.className = `office-badge ${status}`;
       badge.textContent = status;
 
+      top.appendChild(statusDot);
       top.appendChild(main);
       top.appendChild(badge);
 
@@ -2349,15 +2365,19 @@
     els.cpuVal.textContent = `${cpu}%`;
     setMetricTone(els.cpuVal, "cpu", cpu);
     if (cpu !== lastCpu) {
-      els.cpuBar.style.width = `${Math.min(100, cpu)}%`;
+      setBarFill(els.cpuBar, cpu);
       lastCpu = cpu;
+    } else {
+      setBarFill(els.cpuBar, cpu);
     }
     els.ramVal.textContent = `${ram}%`;
     els.ramVal.title = `${s.ram_used_mb ?? 0}/${s.ram_total_mb ?? 0} MB`;
     setMetricTone(els.ramVal, "ram", ram);
     if (ram !== lastRam) {
-      els.ramBar.style.width = `${Math.min(100, ram)}%`;
+      setBarFill(els.ramBar, ram);
       lastRam = ram;
+    } else {
+      setBarFill(els.ramBar, ram);
     }
     const fan = Number(s.fan) || 0;
     els.fanVal.textContent = `${fan}%`;
@@ -2494,10 +2514,10 @@
       const name = panel.getAttribute("data-expand");
       if (!name) return;
       if (expandMode === name) return;
-      if (name === "chat" && e.target.closest(".chat-dock, .ask-thread, .ask-images, .ask-actions, .ask-orb, .chat-identity, .chat-settings, .chat-head-actions, .ask-choices, button, textarea, input, a, .ask-shot")) {
+      if (name === "chat" && e.target.closest(".chat-dock, .ask-thread, .ask-images, .ask-actions, .ask-quick, .ask-orb, .chat-identity, .chat-settings, .chat-head-actions, .ask-choices, button, textarea, input, a, .ask-shot")) {
         return;
       }
-      if (name === "office" && e.target.closest(".office-actions, .office-list, .office-stats, .office-host, .office-host-stats, .office-mode, .office-env, button, textarea")) {
+      if (name === "office" && e.target.closest(".office-actions, .office-list, .office-stats, .office-host, .office-host-stats, .office-mode, .office-bottom, .office-env, button, textarea")) {
         return;
       }
       if (e.target.closest("button, input, textarea, a")) return;
@@ -2643,6 +2663,16 @@
       });
     });
   }
+  document.querySelectorAll("[data-ask-quick]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const text = btn.getAttribute("data-ask-quick");
+      if (!text || chatLoading || llmBusy) return;
+      sendAsk("ask", text);
+    });
+    btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+  });
 
   if (els.stage) {
     els.stage.style.setProperty("--sx", "0px");
