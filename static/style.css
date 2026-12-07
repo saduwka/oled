@@ -44,8 +44,12 @@
 
 html, body {
     width: 100%;
+    max-width: 100%;
     height: 100%;
     overflow: hidden;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    touch-action: manipulation;
     background: var(--bg);
     color: var(--text);
     font-family: var(--font);
@@ -74,7 +78,8 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 
 
 .dash {
-    width: 100vw;
+    width: 100%;
+    max-width: 100%;
     height: 100dvh;
     padding: var(--pad);
     display: grid;
@@ -82,6 +87,7 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     grid-template-rows: minmax(0, 1fr);
     gap: var(--gap);
     box-sizing: border-box;
+    overflow-x: hidden;
 }
 .stage {
     width: auto;
@@ -625,8 +631,13 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     max-width: 100%;
     font-size: var(--chat-fs);
     line-height: 1.4;
+    overflow-wrap: anywhere;
     word-break: break-word;
     animation: ask-msg-in 0.16s ease-out;
+}
+.ask-msg-body {
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 @keyframes ask-msg-in {
     from { opacity: 0; transform: translateY(6px); }
@@ -954,7 +965,7 @@ body.chat-drawer-open #block-chat > .panel-close { display: grid; place-items: c
 .stage.expand-office .panel.office .face-back-head,
 .dash:has(.stage.expand-chat) #block-chat .chat-head,
 body.chat-drawer-open #block-chat .chat-head {
-    padding-right: calc(var(--close-size) + var(--close-gap) + 6px);
+    padding-right: calc(var(--close-size) + var(--close-gap) + 12px);
 }
 .stage.expand-system .col-status,
 .stage.expand-office .col-status { grid-area: 2 / 1 / 3 / 3; }
@@ -1213,20 +1224,29 @@ body.chat-drawer-open #block-chat .chat-head {
 
     html, body {
         overflow: auto;
+        overflow-x: hidden;
+        overscroll-behavior-x: none;
+        touch-action: manipulation;
+        width: 100%;
+        max-width: 100%;
         height: auto;
         min-height: 100dvh;
         background: var(--bg);
     }
     body.chat-drawer-open {
         overflow: hidden;
+        overflow-x: hidden;
         height: 100dvh;
+        height: 100svh;
     }
 
     .dash {
         display: block;
         width: 100%;
+        max-width: 100%;
         height: auto;
         min-height: 100dvh;
+        overflow-x: hidden;
         padding:
             max(var(--pad), env(safe-area-inset-top))
             max(var(--pad), env(safe-area-inset-right))
@@ -1236,9 +1256,11 @@ body.chat-drawer-open #block-chat .chat-head {
 
     .stage {
         width: 100%;
+        max-width: 100%;
         height: auto;
         min-height: 0;
-        overflow: visible;
+        overflow-x: hidden;
+        overflow-y: visible;
         grid-template-columns: 1fr;
         grid-template-rows: auto;
         grid-template-areas:
@@ -1246,6 +1268,12 @@ body.chat-drawer-open #block-chat .chat-head {
             "status"
             "work";
         padding: 0;
+    }
+
+    .chat-input,
+    .ask-choice-custom,
+    .office-env-editor {
+        font-size: max(16px, var(--chat-fs, 16px));
     }
 
     .stage.expand-office,
@@ -1301,21 +1329,36 @@ body.chat-drawer-open #block-chat .chat-head {
         top: 0;
         right: 0;
         bottom: 0;
-        width: 100vw;
-        height: 100dvh;
+        left: 0;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        min-height: 100dvh;
+        min-height: 100svh;
         z-index: 45;
         margin: 0;
         border-radius: 0;
+        overflow-x: hidden;
         transform: translateX(100%);
         transition: transform 0.25s ease;
-        padding:
-            max(14px, env(safe-area-inset-top))
-            max(14px, env(safe-area-inset-right))
-            max(14px, env(safe-area-inset-bottom))
-            max(14px, env(safe-area-inset-left));
+        padding-top: max(14px, env(safe-area-inset-top));
+        padding-right: max(14px, env(safe-area-inset-right));
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
+        padding-left: max(14px, env(safe-area-inset-left));
     }
     body.chat-drawer-open #block-chat {
         transform: translateX(0);
+    }
+    body.chat-drawer-open #block-chat .chat-head {
+        padding-right: calc(var(--close-size) + var(--close-gap) + 16px);
+    }
+    body.chat-drawer-open #block-chat .chat-head-actions {
+        margin-right: 0;
+        max-width: calc(100% - var(--close-size) - var(--close-gap));
+    }
+    body.chat-drawer-open #block-chat > .panel-close {
+        top: max(var(--close-gap), env(safe-area-inset-top));
+        right: max(var(--close-gap), env(safe-area-inset-right));
     }
 
     .topbar {
@@ -1409,8 +1452,8 @@ body.chat-drawer-open #block-chat .chat-head {
         display: flex;
         flex-direction: column;
         overflow: hidden;
-        height: 100dvh;
-        min-height: 100dvh;
+        height: 100%;
+        min-height: 0;
     }
 
     #block-chat .panel-flip,
@@ -1418,19 +1461,30 @@ body.chat-drawer-open #block-chat .chat-head {
         flex: 1 1 auto;
         min-height: 0;
         height: auto;
+        max-width: 100%;
+        overflow: hidden;
     }
 
     #block-chat .ask-thread {
         flex: 1 1 auto;
         max-height: none;
         min-height: 0;
-        overflow: auto;
+        max-width: 100%;
+        overflow-x: hidden;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     #block-chat .chat-dock {
         position: relative;
         bottom: auto;
         flex-shrink: 0;
+        max-width: 100%;
+    }
+
+    #block-chat .chat-thinking {
+        flex-shrink: 0;
+        max-width: 100%;
     }
 
     .office-front-list {
@@ -1559,8 +1613,27 @@ body.chat-drawer-open #block-chat .chat-head {
     .office-actions { grid-template-columns: 1fr; }
 }
 
+@media (display-mode: standalone), (-webkit-display-mode: standalone) {
+    html, body {
+        overflow-x: hidden;
+        overscroll-behavior-x: none;
+        touch-action: manipulation;
+        width: 100%;
+        max-width: 100%;
+    }
+    .dash,
+    #stage,
+    #block-chat {
+        overflow-x: hidden;
+        max-width: 100%;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     button, .chat-input, .ask-choice, .ask-choice-custom, .bar-fill, .office-chip, .ask-chip {
+        transition: none !important;
+    }
+    #block-chat {
         transition: none !important;
     }
     .scroll-track { animation: none; }
