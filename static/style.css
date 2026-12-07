@@ -60,6 +60,19 @@ html, body {
 
 .hidden { display: none !important; }
 
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+}
+.chat-clear, .chat-settings-btn {
+    min-height: 36px;
+    min-width: 36px;
+}
+
+
 .stage {
     width: 100vw;
     height: 100dvh;
@@ -545,12 +558,12 @@ html, body {
     line-height: 1.35;
     margin-top: -4px;
 }
-.chat-seg {
+.chat-seg, .office-mode-seg {
     display: inline-flex;
     gap: 2px;
     padding: 2px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
+    border-radius: 9px;
+    background: var(--fill);
 }
 .chat-seg-btn {
     appearance: none;
@@ -559,14 +572,16 @@ html, body {
     color: var(--muted);
     font: inherit;
     font-size: var(--fs-sm);
-    font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 6px;
+    font-weight: 600;
+    padding: 6px 12px;
+    min-height: 32px;
+    border-radius: 7px;
     cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
 }
 .chat-seg-btn.is-active {
-    background: color-mix(in srgb, var(--accent) 18%, transparent);
-    color: var(--accent);
+    background: #636366;
+    color: #fff;
 }
 .chat-seg-btn:disabled {
     opacity: 0.45;
@@ -627,14 +642,64 @@ html, body {
     cursor: zoom-in; object-fit: contain; background: rgba(0,0,0,0.25);
 }
 .ask-actions { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
-.ask-chip, .chat-send, .office-chip, .office-mode-btn {
-    appearance: none; border: 0; border-radius: 999px; padding: 7px 12px;
-    background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font: inherit;
-    font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
+.ask-chip, .office-chip, .office-row-btns button {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    min-height: 36px;
+    background: var(--fill);
+    color: var(--accent);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
 }
-.ask-chip:hover, .chat-send:hover, .office-chip:hover { background: color-mix(in srgb, var(--accent) 22%, transparent); }
-.office-chip-muted, .office-mode-btn { background: rgba(255,255,255,0.06); color: var(--muted); }
-.office-mode-btn.is-active { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--accent); }
+.ask-chip:hover, .office-chip:hover, .office-row-btns button:hover {
+    background: color-mix(in srgb, var(--fill) 80%, var(--accent));
+}
+.office-chip-muted { background: var(--fill); color: var(--muted); }
+.office-chip-primary, .chat-send {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 14px;
+    min-height: 36px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: none;
+}
+.office-chip-primary:hover, .chat-send:hover {
+    background: color-mix(in srgb, var(--accent) 88%, #fff);
+    color: #fff;
+}
+.office-chip-danger,
+.office-row-btns button[data-office-action="stop"],
+.office-actions [data-office-action="stop"] {
+    color: var(--bad);
+}
+.office-mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    border-radius: 7px;
+    min-height: 32px;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+.office-mode-btn.is-active {
+    background: #636366;
+    color: #fff;
+}
 .chat-dock { display: flex; align-items: flex-end; gap: 8px; flex-shrink: 0; }
 .chat-input {
     flex: 1;
@@ -642,26 +707,19 @@ html, body {
     resize: none;
     max-height: 88px;
     padding: 10px 12px;
-    border-radius: 14px;
-    border: 1px solid rgba(42, 54, 59, 0.95);
-    background: rgba(0, 0, 0, 0.28);
+    border-radius: 999px;
+    border: 0;
+    background: transparent;
     color: var(--text);
     font: inherit;
     font-size: var(--chat-fs);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    box-shadow: none;
 }
 .chat-input:focus {
     outline: none;
-    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 12%, transparent);
 }
-.chat-send {
-    border-radius: 999px;
-    padding: 10px 14px;
-    min-height: 36px;
-    background: var(--accent);
-    color: #fff;
-    box-shadow: none;
+.chat-input:focus-visible {
+    outline: none;
 }
 .chat-thinking, .chat-error { font-size: calc(var(--chat-fs) * 0.85); color: var(--muted); }
 .chat-thinking {
@@ -907,7 +965,7 @@ html, body {
 .meta-value { font-size: var(--fs-md); font-weight: 700; font-variant-numeric: tabular-nums; }
 .office-mode { display: flex; align-items: center; gap: 8px; }
 .office-mode-label { font-size: var(--fs-sm); color: var(--muted); }
-.office-mode-seg { display: flex; gap: 6px; }
+.office-mode-seg { display: inline-flex; }
 .office-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .office-list {
     list-style: none;
@@ -955,12 +1013,7 @@ html, body {
 .office-badge.up { color: var(--ok); }
 .office-badge.building { color: var(--warn); }
 .office-badge.down, .office-badge.error { color: var(--bad); }
-.office-row-btns { display: flex; flex-wrap: wrap; gap: 6px; }
-.office-row-btns button {
-    appearance: none; border: 0; border-radius: 999px; padding: 6px 10px;
-    background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent);
-    font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
-}
+.office-row-btns { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
 .office-env {
     position: absolute; inset: 0; z-index: 5; background: var(--surface);
     display: flex; flex-direction: column; gap: 8px; padding: 8px;
@@ -1061,6 +1114,9 @@ html, body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    button, .chat-input, .ask-choice, .ask-choice-custom, .bar-fill, .office-chip, .ask-chip {
+        transition: none !important;
+    }
     .scroll-track { animation: none; }
     .bar-fill { transition: none; }
     .panel.is-morphing { transition: none !important; }
