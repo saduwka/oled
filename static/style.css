@@ -403,11 +403,19 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     overflow: hidden;
 }
 .metric-bar--ghost { background: transparent; }
-.bar-fill { display: block; height: 100%; width: 0; background: var(--muted); transition: width 0.25s ease; }
-.bar-fill.cpu { background: var(--ok); }
-.bar-fill.ram { background: var(--accent); }
-.bar-fill.disk { background: var(--warn); }
-.bar-fill.gpu { background: var(--accent); }
+.bar-fill {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--muted-2);
+    transition: width 0.2s ease, background 0.2s ease;
+}
+.bar-fill.cpu,
+.bar-fill.ram,
+.bar-fill.disk,
+.bar-fill.gpu { background: var(--muted-2); }
+.bar-fill.is-warn { background: var(--warn); }
+.bar-fill.is-bad { background: var(--bad); }
 
 .office-summary {
     font-family: var(--font-display);
@@ -592,9 +600,7 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     gap: 8px; padding: 0; border: 0; background: transparent;
 }
 .ask-thread.empty { justify-content: center; }
-.ask-thread.empty::before {
-    content: attr(data-empty); color: var(--muted); font-size: var(--chat-fs); text-align: center;
-}
+.ask-thread.empty::before { content: none; }
 .ask-msg {
     max-width: 100%;
     font-size: var(--chat-fs);
@@ -964,7 +970,6 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 
 .office-host, .office-host-stats, .office-mode, .office-actions { flex-shrink: 0; }
 .office-stats { display: none !important; }
-.office-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .office-stat { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; }
 .office-stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; }
 .office-stat-value { font-size: var(--fs-lg); font-weight: 700; font-variant-numeric: tabular-nums; }
