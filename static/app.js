@@ -10,6 +10,8 @@
     scrollBanner: $("scroll-banner"),
     scrollText: $("scroll-text"),
     city: $("city"),
+    weatherScene: $("weatherScene"),
+    weatherLottie: $("weatherLottie"),
     cond: $("cond"),
     clockTime: $("clockTime"),
     temp: $("temp"),
@@ -20,6 +22,7 @@
     ramVal: $("ramVal"),
     ramBar: $("ramBar"),
     fanVal: $("fanVal"),
+    fanRow: $("fanRow"),
     tempVal: $("tempVal"),
     tempItem: $("tempItem"),
     ipVal: $("ipVal"),
@@ -29,6 +32,8 @@
     jiraDayBack: $("jiraDayBack"),
     jiraWeekBack: $("jiraWeekBack"),
     jiraMonthBack: $("jiraMonthBack"),
+    jiraMonthPeriod: $("jiraMonthPeriod"),
+    jiraMonthPeriodBack: $("jiraMonthPeriodBack"),
     jiraTitle: $("jiraTitle"),
     sprintName: $("sprintName"),
     jiraTodo: $("jiraTodo"),
@@ -40,33 +45,127 @@
     wipLabel: $("wipLabel"),
     todoList: $("todoList"),
     wipList: $("wipList"),
-    blockMusic: $("block-music"),
+    issueList: $("issueList"),
+    blockChat: $("block-chat"),
     blockSystem: $("block-system"),
     blockJira: $("block-jira"),
+    blockOffice: $("block-office"),
+    officeSummary: $("officeSummary"),
+    officeSummaryBack: $("officeSummaryBack"),
+    officeFrontList: $("officeFrontList"),
+    officeError: $("officeError"),
+    officeErrorBack: $("officeErrorBack"),
+    officeHost: $("officeHost"),
+    officeHostFront: $("officeHostFront"),
+    officeHostStats: $("officeHostStats"),
+    officeHostChips: $("officeHostChips"),
+    officeCpuVal: $("officeCpuVal"),
+    officeCpuBar: $("officeCpuBar"),
+    officeRamVal: $("officeRamVal"),
+    officeRamBar: $("officeRamBar"),
+    officeDiskVal: $("officeDiskVal"),
+    officeDiskBar: $("officeDiskBar"),
+    officeGpuRow: $("officeGpuRow"),
+    officeGpuLabel: $("officeGpuLabel"),
+    officeGpuVal: $("officeGpuVal"),
+    officeGpuBar: $("officeGpuBar"),
+    officeStats: $("officeStats"),
+    officeMode: $("officeMode"),
+    officeList: $("officeList"),
+    officeActions: $("officeActions"),
+    officeEnv: $("officeEnv"),
+    officeEnvTitle: $("officeEnvTitle"),
+    officeEnvPath: $("officeEnvPath"),
+    officeEnvEditor: $("officeEnvEditor"),
+    officeEnvMsg: $("officeEnvMsg"),
+    officeEnvClose: $("officeEnvClose"),
+    officeEnvSave: $("officeEnvSave"),
+    officeEnvSaveRestart: $("officeEnvSaveRestart"),
     systemDetail: $("systemDetail"),
     systemDetailGrid: $("systemDetailGrid"),
     procTableBody: $("procTableBody"),
     jiraBoardFull: $("jiraBoardFull"),
-    musicError: $("musicError"),
-    musicAmbient: $("musicAmbient"),
-    musicCover: $("musicCover"),
-    musicTitle: $("musicTitle"),
-    musicArtist: $("musicArtist"),
-    musicDevice: $("musicDevice"),
-    musicProgress: $("musicProgress"),
-    musicTrackFill: $("musicTrackFill"),
-    musicVolume: $("musicVolume"),
-    musicVolumeVal: $("musicVolumeVal"),
-    musicLyrics: $("musicLyrics"),
-    musicLyricsList: $("musicLyricsList"),
-    musicLyricsEmpty: $("musicLyricsEmpty"),
-    btnPause: $("btnPause"),
-    btnNext: $("btnNext"),
-    btnStop: $("btnStop"),
-    iconPause: $("iconPause"),
-    iconPlay: $("iconPlay"),
+    askThread: $("askThread"),
+    askImages: $("askImages"),
+    askToolstrip: $("askToolstrip"),
+    askLightbox: $("askLightbox"),
+    askLightboxImg: $("askLightboxImg"),
+    askLightboxClose: $("askLightboxClose"),
+    chatFace: document.querySelector(".face-front--chat"),
+    chatInput: $("chatInput"),
+    chatSend: $("chatSend"),
+    chatClear: $("chatClear"),
+    chatSettingsBtn: $("chatSettingsBtn"),
+    chatSettings: $("chatSettings"),
+    chatModelSeg: $("chatModelSeg"),
+    chatModelMeta: $("chatModelMeta"),
+    chatFontSeg: $("chatFontSeg"),
+    chatError: $("chatError"),
+    chatThinking: $("chatThinking"),
+    chatThinkingLabel: $("chatThinkingLabel"),
+    chatThinkingSub: $("chatThinkingSub"),
+    chatThinkingBar: $("chatThinkingBar"),
+    assistantOrb: $("assistantOrb"),
+    askActions: $("askActions"),
     keepAwakeVideo: $("keepAwakeVideo"),
   };
+
+  const CHAT_FS_KEY = "sadu-chat-fs";
+  const CHAT_FS_MAP = { "12": "12px", "16": "16px", "20": "20px", "24": "24px" };
+  const CHAT_FS_LEGACY = { S: "12", M: "16", L: "20" };
+  let chatFs = "16";
+  let chatSettingsOpen = false;
+  let llmInfo = { id: null, label: "—", ready: false, switching: false };
+  let llmBusy = false;
+  let llmPollTimer = null;
+  let llmStatusTimer = null;
+
+  function thresholdClass(kind, value) {
+    const n = Number(value) || 0;
+    if (kind === "cpu") {
+      if (n > 85) return "is-bad";
+      if (n >= 60) return "is-warn";
+      return "is-ok";
+    }
+    if (kind === "ram") {
+      if (n > 90) return "is-bad";
+      if (n >= 70) return "is-warn";
+      return "is-ok";
+    }
+    if (kind === "temp") {
+      if (n > 75) return "is-bad";
+      if (n >= 60) return "is-warn";
+      return "is-ok";
+    }
+    if (kind === "disk") {
+      if (n > 90) return "is-bad";
+      if (n >= 75) return "is-warn";
+      return "is-ok";
+    }
+    return "";
+  }
+
+  function setMetricTone(el, kind, value) {
+    if (!el) return;
+    el.classList.remove("is-ok", "is-warn", "is-bad");
+    const tone = thresholdClass(kind, value);
+    if (tone) el.classList.add(tone);
+  }
+
+  function statusRank(status) {
+    const s = status || "down";
+    if (s === "down" || s === "error") return 0;
+    if (s === "building") return 1;
+    if (s === "up") return 2;
+    return 3;
+  }
+
+  function statusMark(status) {
+    const s = status || "down";
+    if (s === "up") return "✓";
+    if (s === "building") return "…";
+    return "✕";
+  }
 
   // -- timing constants ------------------------------------------------------
   const POLL_MS = 1000;
@@ -89,37 +188,20 @@
   let orbitIdx = 0;
   let lastCpu = null;
   let lastRam = null;
-  let lastCoverUrl = "";
-  // -- music player state -----------------------------------------------------
-  let musicBusy = false;
-  let musicNextLoading = false;
-  let musicNextSafetyTimer = null;
-  let musicEpoch = 0;
-  let musicTrackId = "";
-  let musicPos = 0;
-  let musicDur = 0;
-  let musicPlaying = false;
-  let musicPaused = false;
-  let musicTickTimer = null;
-  let musicErrorTimer = null;
-  let musicLastTickAt = 0;
-  let volumeDragging = false;
-  let volumeDebounce = null;
-  let lastVolume = 70;
 
-
-  // -- expand/collapse (fullscreen panel) + jira/lyrics scroll state -----------
   let expandMode = null;
   let lastStatus = null;
   let lastJiraBoardSig = "";
   let expandAnimTimer = null;
   let expandBusy = false;
-  let lyricsTrackId = "";
-  let lyricsSynced = false;
-  let lyricsLines = [];
-  let lyricsActiveIdx = -1;
-  let lyricsFetchToken = 0;
-  let lyricsScrollRaf = 0;
+
+  let chatLoading = false;
+  let chatErrorTimer = null;
+  let faceTalkTimer = null;
+  let chatAbort = null;
+  let chatThinkingTimer = null;
+  let chatStatusPhase = "idle";
+  let chatStreamSeen = false;
 
 
   // -- clock/timezone state -----------------------------------------------------
@@ -188,9 +270,12 @@
   }
 
   function setTempClass(celsius) {
+    setMetricTone(els.tempVal, "temp", celsius);
+    if (!els.tempItem) return;
     els.tempItem.classList.remove("temp-ok", "temp-warn", "temp-hot");
-    if (celsius >= 70) els.tempItem.classList.add("temp-hot");
-    else if (celsius >= 55) els.tempItem.classList.add("temp-warn");
+    const tone = thresholdClass("temp", celsius);
+    if (tone === "is-bad") els.tempItem.classList.add("temp-hot");
+    else if (tone === "is-warn") els.tempItem.classList.add("temp-warn");
     else els.tempItem.classList.add("temp-ok");
   }
 
@@ -199,6 +284,150 @@
     const m = Math.floor(s / 60);
     const r = s % 60;
     return `${m}:${String(r).padStart(2, "0")}`;
+  }
+
+  function weatherModeOf(w) {
+    const main = String((w && w.main) || "").toLowerCase();
+    const desc = String((w && w.desc) || "").toLowerCase();
+    const text = `${main} ${desc}`;
+    if (text.includes("thunder")) return "storm";
+    if (text.includes("snow") || text.includes("sleet") || text.includes("blizzard")) return "snow";
+    if (text.includes("rain") || text.includes("drizzle") || text.includes("shower")) return "rain";
+    if (text.includes("mist") || text.includes("fog") || text.includes("haze") || text.includes("smoke")) return "mist";
+    if (text.includes("cloud")) return "clouds";
+    if (text.includes("clear") || text.includes("sun")) return "clear";
+    return "fallback";
+  }
+
+  const WEATHER_LOTTIE_SLUGS = {
+    clear: "clear-day",
+    clouds: "cloudy",
+    rain: "rain",
+    snow: "snow",
+    storm: "thunderstorms-day-rain",
+    mist: "mist",
+  };
+
+  let weatherLottieAnim = null;
+  let weatherLottieMode = null;
+  let weatherLottieJob = 0;
+  let weatherLottieRuntimePromise = null;
+  const weatherLottieJsonCache = new Map();
+
+  function stopWeatherLottie() {
+    if (els.weatherLottie) els.weatherLottie.classList.remove("is-visible");
+    if (els.weatherScene) els.weatherScene.classList.remove("is-lottie");
+    if (weatherLottieAnim) {
+      try {
+        weatherLottieAnim.stop();
+      } catch (_) {}
+      try {
+        weatherLottieAnim.destroy();
+      } catch (_) {}
+    }
+    weatherLottieAnim = null;
+    weatherLottieMode = null;
+  }
+
+  function ensureLottieRuntime() {
+    if (window.lottie && typeof window.lottie.loadAnimation === "function") {
+      return Promise.resolve(window.lottie);
+    }
+    if (weatherLottieRuntimePromise) return weatherLottieRuntimePromise;
+    weatherLottieRuntimePromise = new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "/lottie.min.js";
+      s.async = true;
+      s.onload = () => {
+        if (window.lottie && typeof window.lottie.loadAnimation === "function") {
+          resolve(window.lottie);
+          return;
+        }
+        reject(new Error("Lottie runtime not available"));
+      };
+      s.onerror = () => reject(new Error("Failed to load Lottie runtime"));
+      document.head.appendChild(s);
+    });
+    return weatherLottieRuntimePromise;
+  }
+
+  async function getWeatherLottieJson(mode) {
+    if (weatherLottieJsonCache.has(mode)) return weatherLottieJsonCache.get(mode);
+    const slug = WEATHER_LOTTIE_SLUGS[mode];
+    if (!slug) throw new Error(`No lottie slug for mode=${mode}`);
+    const path = `/weather/lottie/${slug}.json`;
+    const res = await fetch(path, { cache: "force-cache" });
+    if (!res.ok) throw new Error(`Failed to load weather lottie json: ${path} (${res.status})`);
+    const json = await res.json();
+    weatherLottieJsonCache.set(mode, json);
+    return json;
+  }
+
+  function startOrSwitchWeatherLottie(mode) {
+    weatherLottieJob += 1;
+    const jobId = weatherLottieJob;
+    if (!els.weatherLottie) return;
+
+    if (mode === weatherLottieMode && weatherLottieAnim) {
+      try {
+        weatherLottieAnim.stop();
+        weatherLottieAnim.play();
+      } catch (_) {}
+      els.weatherLottie.classList.add("is-visible");
+      if (els.weatherScene) els.weatherScene.classList.add("is-lottie");
+      return;
+    }
+
+    (async () => {
+      try {
+        const lottie = await ensureLottieRuntime();
+        const json = await getWeatherLottieJson(mode);
+        if (jobId !== weatherLottieJob) return;
+
+        if (weatherLottieAnim) {
+          try {
+            weatherLottieAnim.destroy();
+          } catch (_) {}
+        }
+
+        els.weatherLottie.innerHTML = "";
+        els.weatherLottie.classList.remove("is-visible");
+        const anim = lottie.loadAnimation({
+          container: els.weatherLottie,
+          renderer: "svg",
+          loop: true,
+          autoplay: false,
+          animationData: json,
+        });
+        weatherLottieAnim = anim;
+        weatherLottieMode = mode;
+
+        anim.goToAndPlay(0, true);
+        els.weatherLottie.classList.add("is-visible");
+        if (els.weatherScene) els.weatherScene.classList.add("is-lottie");
+      } catch (_) {
+        if (jobId !== weatherLottieJob) return;
+        stopWeatherLottie();
+      }
+    })();
+  }
+
+  function renderWeatherScene(w) {
+    if (!els.weatherScene) return;
+    const mode = weatherModeOf(w);
+    els.weatherScene.className = `weather-scene mode-${mode}`;
+    const label = [w && w.desc, w && w.main, w && w.temp != null ? `${w.temp}°` : ""]
+      .filter(Boolean)
+      .join(" · ") || "Погода";
+    els.weatherScene.setAttribute("aria-label", label);
+
+    const reduced = prefersReducedMotion();
+    const canUse = !reduced && mode !== "fallback" && !!els.weatherLottie;
+    if (!canUse) {
+      stopWeatherLottie();
+      return;
+    }
+    startOrSwitchWeatherLottie(mode);
   }
 
   async function startVideoFallback() {
@@ -257,246 +486,6 @@
   }
 
 
-  // =========================================================================
-  // Music: volume, progress tick, error toast
-  // =========================================================================
-  function setVolumeUI(vol) {
-    const v = Math.max(0, Math.min(100, Math.round(Number(vol) || 0)));
-    lastVolume = v;
-    if (els.musicVolume && !volumeDragging) els.musicVolume.value = String(v);
-    if (els.musicVolumeVal) els.musicVolumeVal.textContent = String(v);
-  }
-
-  function pushVolume(vol) {
-    const v = Math.max(0, Math.min(100, Math.round(Number(vol) || 0)));
-    lastVolume = v;
-    if (els.musicVolumeVal) els.musicVolumeVal.textContent = String(v);
-    if (volumeDebounce) clearTimeout(volumeDebounce);
-    volumeDebounce = setTimeout(async () => {
-      try {
-        const res = await fetch("/api/music", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "volume", value: v }),
-          cache: "no-store",
-        });
-        const data = await res.json().catch(() => ({}));
-        if ((!res.ok || data.ok === false) && data.error && data.error !== "busy") {
-          showMusicError(data.error || "Volume failed");
-          return;
-        }
-        if (data.music && data.music.volume != null && !volumeDragging) {
-          setVolumeUI(data.music.volume);
-        }
-      } catch (_) {
-        showMusicError("Volume network error");
-      }
-    }, 120);
-  }
-
-  function showMusicError(msg) {
-    if (!els.musicError) return;
-    els.musicError.textContent = msg || "Music error";
-    els.musicError.classList.remove("hidden");
-    if (musicErrorTimer) clearTimeout(musicErrorTimer);
-    musicErrorTimer = setTimeout(() => {
-      els.musicError.classList.add("hidden");
-    }, 2800);
-  }
-
-  function paintMusicProgress() {
-    els.musicProgress.textContent = `${fmtTime(musicPos)} / ${fmtTime(musicDur)}`;
-    const pct = musicDur > 0 ? Math.min(100, (musicPos / musicDur) * 100) : 0;
-    els.musicTrackFill.style.width = `${pct}%`;
-  }
-
-  function stopMusicTick() {
-    if (musicTickTimer) {
-      clearInterval(musicTickTimer);
-      musicTickTimer = null;
-    }
-  }
-
-  function startMusicTick() {
-    stopMusicTick();
-    musicLastTickAt = Date.now();
-    musicTickTimer = setInterval(() => {
-      if (!musicPlaying || musicPaused || musicBusy) {
-        musicLastTickAt = Date.now();
-        return;
-      }
-      const now = Date.now();
-      const dt = (now - musicLastTickAt) / 1000;
-      musicLastTickAt = now;
-      musicPos = Math.min(musicDur || musicPos + dt, musicPos + dt);
-      if (musicDur > 0) musicPos = Math.min(musicPos, musicDur);
-      paintMusicProgress();
-      if (expandMode === "music") paintLyricsActive(musicPos);
-    }, 200);
-  }
-
-
-
-  // =========================================================================
-  // Music: lyrics sync-scroll
-  // =========================================================================
-  function clearLyricsUI(message) {
-    cancelLyricsScroll();
-    lyricsTrackId = "";
-    lyricsSynced = false;
-    lyricsLines = [];
-    lyricsActiveIdx = -1;
-    if (!els.musicLyricsList) return;
-    els.musicLyricsList.innerHTML = "";
-    if (els.musicLyrics) {
-      els.musicLyrics.classList.add("is-empty");
-      els.musicLyrics.hidden = expandMode !== "music";
-    }
-    if (els.musicLyricsEmpty) {
-      els.musicLyricsEmpty.textContent = message || "Текст недоступен";
-    }
-  }
-
-  function renderLyricsList(lines) {
-    if (!els.musicLyricsList) return;
-    els.musicLyricsList.innerHTML = "";
-    lines.forEach((line, idx) => {
-      const div = document.createElement("div");
-      div.className = "lyric-line";
-      div.dataset.idx = String(idx);
-      div.textContent = line.text || "";
-      els.musicLyricsList.appendChild(div);
-    });
-  }
-
-  function cancelLyricsScroll() {
-    if (lyricsScrollRaf) {
-      cancelAnimationFrame(lyricsScrollRaf);
-      lyricsScrollRaf = 0;
-    }
-  }
-
-  function softScrollLyricIntoView(active) {
-    const list = els.musicLyricsList;
-    if (!list || !active) return;
-    cancelLyricsScroll();
-    const target = Math.max(
-      0,
-      active.offsetTop - list.clientHeight / 2 + active.offsetHeight / 2
-    );
-    const start = list.scrollTop;
-    const delta = target - start;
-    if (Math.abs(delta) < 1) {
-      list.scrollTop = target;
-      return;
-    }
-    const duration = 280;
-    const t0 = performance.now();
-    const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-    const step = (now) => {
-      const p = Math.min(1, (now - t0) / duration);
-      list.scrollTop = start + delta * easeOut(p);
-      if (p < 1) lyricsScrollRaf = requestAnimationFrame(step);
-      else lyricsScrollRaf = 0;
-    };
-    lyricsScrollRaf = requestAnimationFrame(step);
-  }
-
-  function paintLyricsActive(timePos) {
-    if (!lyricsSynced || !lyricsLines.length || !els.musicLyricsList) return;
-    const t = Number(timePos) || 0;
-    let idx = -1;
-    for (let i = 0; i < lyricsLines.length; i++) {
-      if ((lyricsLines[i].t || 0) <= t + 0.05) idx = i;
-      else break;
-    }
-    if (idx < 0) {
-      if (lyricsActiveIdx !== -1) {
-        lyricsActiveIdx = -1;
-        const nodes = els.musicLyricsList.children;
-        for (let i = 0; i < nodes.length; i++) {
-          nodes[i].classList.remove("is-active", "is-near");
-        }
-      }
-      return;
-    }
-    if (idx === lyricsActiveIdx) return;
-    lyricsActiveIdx = idx;
-    const nodes = els.musicLyricsList.children;
-    for (let i = 0; i < nodes.length; i++) {
-      const el = nodes[i];
-      el.classList.toggle("is-active", i === idx);
-      el.classList.toggle("is-near", Math.abs(i - idx) === 1);
-    }
-    softScrollLyricIntoView(nodes[idx]);
-  }
-
-  async function loadMusicLyrics(trackId) {
-    trackId = String(trackId || "");
-    if (!trackId) {
-      clearLyricsUI("Текст недоступен");
-      return;
-    }
-    if (trackId === lyricsTrackId && lyricsLines.length) {
-      if (els.musicLyrics) {
-        els.musicLyrics.hidden = expandMode !== "music";
-        els.musicLyrics.classList.toggle("is-empty", false);
-      }
-      paintLyricsActive(musicPos);
-      return;
-    }
-    const token = ++lyricsFetchToken;
-    if (els.musicLyrics) {
-      els.musicLyrics.hidden = expandMode !== "music";
-      els.musicLyrics.classList.add("is-empty");
-    }
-    if (els.musicLyricsEmpty) els.musicLyricsEmpty.textContent = "Загрузка текста…";
-    try {
-      const res = await fetch(`/api/music/lyrics?track_id=${encodeURIComponent(trackId)}`, {
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error("lyrics http");
-      const data = await res.json();
-      if (token !== lyricsFetchToken) return;
-      const lines = Array.isArray(data.lines) ? data.lines : [];
-      if (!data.available || !lines.length) {
-        lyricsTrackId = trackId;
-        lyricsSynced = false;
-        lyricsLines = [];
-        clearLyricsUI("Текст недоступен");
-        lyricsTrackId = trackId;
-        return;
-      }
-      lyricsTrackId = trackId;
-      lyricsSynced = !!data.synced;
-      lyricsLines = lines.map((x) => ({
-        t: Number(x.t) || 0,
-        text: String(x.text || ""),
-      }));
-      lyricsActiveIdx = -1;
-      renderLyricsList(lyricsLines);
-      if (els.musicLyrics) {
-        els.musicLyrics.classList.remove("is-empty");
-        els.musicLyrics.hidden = expandMode !== "music";
-      }
-      if (lyricsSynced) paintLyricsActive(musicPos);
-      else if (els.musicLyricsList && els.musicLyricsList.firstChild) {
-        // plain text: no timed highlight
-        Array.from(els.musicLyricsList.children).forEach((el) => {
-          el.classList.remove("is-active", "is-near");
-          el.style.opacity = "0.85";
-        });
-      }
-    } catch (_) {
-      if (token !== lyricsFetchToken) return;
-      clearLyricsUI("Текст недоступен");
-      lyricsTrackId = trackId;
-    }
-  }
-
-  // =========================================================================
-  // Fullscreen expand/collapse for system/jira/music panels
-  // =========================================================================
   function fmtUptime(sec) {
     const s = Math.max(0, Math.floor(Number(sec) || 0));
     const d = Math.floor(s / 86400);
@@ -518,102 +507,584 @@
   function panelForExpand(name) {
     if (name === "system") return els.blockSystem;
     if (name === "jira") return els.blockJira;
-    if (name === "music") return els.blockMusic;
+    if (name === "chat") return els.blockChat;
+    if (name === "office") return els.blockOffice;
     return null;
   }
+
+  const MORPH_MS = 350;
 
   function clearExpandAnim() {
     if (expandAnimTimer) {
       clearTimeout(expandAnimTimer);
       expandAnimTimer = null;
     }
-    [els.blockSystem, els.blockJira, els.blockMusic].forEach((p) => {
+    [els.blockSystem, els.blockJira, els.blockChat, els.blockOffice].forEach((p) => {
       if (!p) return;
-      p.classList.remove("is-flipping-in", "is-flipping-out");
+      p.classList.remove("is-flipping-in", "is-flipping-out", "is-morphing");
+      p.style.transition = "";
+      p.style.transform = "";
     });
   }
 
-  function openExpand(name) {
-    if (!name || !els.stage || expandBusy) return;
-    if (expandMode === name) {
-      closeExpand();
+  function morphPanel(panel, applyLayout, done) {
+    if (!panel) {
+      applyLayout();
+      if (done) done();
       return;
     }
-    clearExpandAnim();
-    const prev = expandMode;
-    if (prev) {
-      const prevPanel = panelForExpand(prev);
-      if (prevPanel) prevPanel.classList.remove("is-flipped", "is-expanded");
+    if (prefersReducedMotion()) {
+      applyLayout();
+      if (done) done();
+      return;
     }
+    const first = panel.getBoundingClientRect();
+    applyLayout();
+    const last = panel.getBoundingClientRect();
+    const sx = first.width && last.width ? first.width / last.width : 1;
+    const sy = first.height && last.height ? first.height / last.height : 1;
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    if (
+      Math.abs(dx) < 1 &&
+      Math.abs(dy) < 1 &&
+      Math.abs(sx - 1) < 0.02 &&
+      Math.abs(sy - 1) < 0.02
+    ) {
+      if (done) done();
+      return;
+    }
+    panel.classList.add("is-morphing");
+    panel.style.transition = "none";
+    panel.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        panel.style.transition = `transform ${MORPH_MS}ms ease`;
+        panel.style.transform = "none";
+      });
+    });
+    expandAnimTimer = setTimeout(() => {
+      panel.classList.remove("is-morphing");
+      panel.style.transition = "";
+      panel.style.transform = "";
+      expandAnimTimer = null;
+      if (done) done();
+    }, MORPH_MS + 40);
+  }
+
+  function applyExpandLayout(name) {
     expandMode = name;
-    els.stage.classList.remove("expand-system", "expand-jira", "expand-music");
+    els.stage.classList.remove("expand-system", "expand-jira", "expand-chat", "expand-office");
     els.stage.classList.add(`expand-${name}`);
-    if (els.blockMusic) els.blockMusic.classList.toggle("is-expanded", name === "music");
+    const panel = panelForExpand(name);
+    if (panel && (name === "system" || name === "jira" || name === "office")) {
+      panel.classList.add("is-flipped");
+    }
     if (lastStatus) {
       if (name === "system") renderSystemDetail(lastStatus.system || {});
       if (name === "jira") {
         lastJiraBoardSig = "";
         renderJiraBoard(lastStatus.jira || {});
       }
+      if (name === "office") renderOffice(lastStatus.office || {});
     }
-    if (name === "music") {
-      if (els.musicLyrics) els.musicLyrics.hidden = false;
-      loadMusicLyrics(musicTrackId || (lastStatus && lastStatus.music && lastStatus.music.track_id) || "");
-    } else if (els.musicLyrics) {
-      els.musicLyrics.hidden = true;
+  }
+
+  function openExpand(name) {
+    if (!name || !els.stage || expandBusy) return;
+    if (expandMode === name) return;
+    clearExpandAnim();
+    const prev = expandMode;
+    if (prev) {
+      const prevPanel = panelForExpand(prev);
+      if (prevPanel) {
+        prevPanel.classList.remove("is-flipped", "is-expanded", "is-morphing");
+        prevPanel.style.transition = "";
+        prevPanel.style.transform = "";
+      }
+      els.stage.classList.remove("expand-system", "expand-jira", "expand-chat", "expand-office");
+      expandMode = null;
     }
     const panel = panelForExpand(name);
-    const reduce = prefersReducedMotion();
-    if (!panel) return;
-    if (reduce) {
-      if (name === "system" || name === "jira") panel.classList.add("is-flipped");
+    if (!panel) {
+      applyExpandLayout(name);
       return;
     }
     expandBusy = true;
-    panel.classList.remove("is-flipped");
-    panel.classList.add("is-flipping-in");
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (name === "system" || name === "jira") panel.classList.add("is-flipped");
-      });
-    });
-    expandAnimTimer = setTimeout(() => {
-      panel.classList.remove("is-flipping-in");
-      expandBusy = false;
-      expandAnimTimer = null;
-    }, 450);
+    morphPanel(
+      panel,
+      () => applyExpandLayout(name),
+      () => {
+        expandBusy = false;
+      }
+    );
   }
 
   function closeExpand() {
     if (!els.stage || expandBusy) return;
+    closeOfficeEnv();
     const name = expandMode;
     if (!name) {
-      els.stage.classList.remove("expand-system", "expand-jira", "expand-music");
+      els.stage.classList.remove("expand-system", "expand-jira", "expand-chat", "expand-office");
       return;
     }
     clearExpandAnim();
     const panel = panelForExpand(name);
-    const reduce = prefersReducedMotion();
     const finish = () => {
       expandMode = null;
       lastJiraBoardSig = "";
-      els.stage.classList.remove("expand-system", "expand-jira", "expand-music");
+      els.stage.classList.remove("expand-system", "expand-jira", "expand-chat", "expand-office");
       if (panel) {
-        panel.classList.remove("is-flipped", "is-expanded", "is-flipping-out", "is-flipping-in");
+        panel.classList.remove("is-flipped", "is-expanded", "is-flipping-out", "is-flipping-in", "is-morphing");
+        panel.style.transition = "";
+        panel.style.transform = "";
       }
-      if (els.blockMusic) els.blockMusic.classList.remove("is-expanded");
-      if (els.musicLyrics) els.musicLyrics.hidden = true;
       expandBusy = false;
       expandAnimTimer = null;
     };
-    if (reduce || !panel) {
+    if (!panel || prefersReducedMotion()) {
       finish();
       return;
     }
     expandBusy = true;
-    panel.classList.add("is-flipping-out");
-    panel.classList.remove("is-flipped");
-    expandAnimTimer = setTimeout(finish, 380);
+    morphPanel(
+      panel,
+      () => {
+        if (panel) panel.classList.remove("is-flipped", "is-expanded");
+        els.stage.classList.remove("expand-system", "expand-jira", "expand-chat", "expand-office");
+        expandMode = null;
+        lastJiraBoardSig = "";
+      },
+      () => {
+        if (panel) {
+          panel.classList.remove("is-morphing", "is-flipping-out", "is-flipping-in");
+          panel.style.transition = "";
+          panel.style.transform = "";
+        }
+        expandBusy = false;
+        expandAnimTimer = null;
+      }
+    );
+  }
+
+  let officeBusy = false;
+  let legacyMarkups = true;
+  let officeEnvAppId = "";
+
+  function officeCounts(apps) {
+    const c = { up: 0, building: 0, down: 0, error: 0 };
+    apps.forEach((a) => {
+      const s = a.status || "down";
+      if (c[s] != null) c[s] += 1;
+      else c.down += 1;
+    });
+    return c;
+  }
+
+  function syncLegacyModeUi() {
+    if (!els.officeMode) return;
+    els.officeMode.querySelectorAll("[data-legacy-mode]").forEach((btn) => {
+      const on = btn.getAttribute("data-legacy-mode") === (legacyMarkups ? "markups" : "remote");
+      btn.classList.toggle("is-active", on);
+    });
+  }
+
+  function shortGpuName(name) {
+    return String(name || "")
+      .replace(/^NVIDIA\s+/i, "")
+      .replace(/^GeForce\s+/i, "")
+      .trim();
+  }
+
+  function renderOfficeHostStats(office) {
+    const hs = (office && office.host_stats) || {};
+    const offline = office && office.ok === false;
+    const cpu = offline ? 0 : Number(hs.cpu || 0);
+    const ram = offline ? 0 : Number(hs.ram || 0);
+    const disk = offline ? 0 : Number(hs.disk || 0);
+    const gpuName = offline ? "" : String(hs.gpu_name || "").trim();
+    const gpuShort = shortGpuName(gpuName);
+    const gpuUtil = offline ? 0 : Number(hs.gpu_util || 0);
+    const gpuMem = offline ? 0 : Number(hs.gpu_mem || 0);
+    const gpuTemp = offline ? 0 : Number(hs.gpu_temp || 0);
+    const gpuUsedMb = offline ? 0 : Number(hs.gpu_mem_used_mb || 0);
+    const gpuTotalMb = offline ? 0 : Number(hs.gpu_mem_total_mb || 0);
+    if (els.officeCpuVal) els.officeCpuVal.textContent = `${cpu}%`;
+    if (els.officeCpuBar) els.officeCpuBar.style.width = `${Math.max(0, Math.min(100, cpu))}%`;
+    if (els.officeRamVal) {
+      const used = hs.ram_used_mb != null ? `${hs.ram_used_mb}/${hs.ram_total_mb || 0} · ${ram}%` : `${ram}%`;
+      els.officeRamVal.textContent = offline ? "—" : used;
+    }
+    if (els.officeRamBar) els.officeRamBar.style.width = `${Math.max(0, Math.min(100, ram))}%`;
+    if (els.officeDiskVal) {
+      const used = hs.disk_used_gb != null ? `${hs.disk_used_gb}/${hs.disk_total_gb || 0} GB · ${disk}%` : `${disk}%`;
+      els.officeDiskVal.textContent = offline ? "—" : used;
+    }
+    if (els.officeDiskBar) els.officeDiskBar.style.width = `${Math.max(0, Math.min(100, disk))}%`;
+    if (els.officeGpuRow) {
+      if (!gpuName) {
+        els.officeGpuRow.classList.add("hidden");
+      } else {
+        els.officeGpuRow.classList.remove("hidden");
+        if (els.officeGpuLabel) els.officeGpuLabel.textContent = gpuShort || "GPU";
+        const usedGb = (gpuUsedMb / 1024).toFixed(1);
+        const totalGb = (gpuTotalMb / 1024).toFixed(1);
+        if (els.officeGpuVal) {
+          els.officeGpuVal.textContent = `${gpuUtil}% · ${usedGb}/${totalGb} GB · ${gpuTemp}°C`;
+        }
+        if (els.officeGpuBar) {
+          els.officeGpuBar.style.width = `${Math.max(0, Math.min(100, gpuUtil || gpuMem))}%`;
+        }
+      }
+    }
+    if (els.officeHostChips) {
+      els.officeHostChips.innerHTML = "";
+      const chips = offline
+        ? [["Load", "—"], ["Uptime", "—"], ["Disk", "—"]]
+        : [
+            ["Load", `${hs.load_1 ?? 0} / ${hs.load_5 ?? 0} / ${hs.load_15 ?? 0}`],
+            ["Uptime", fmtUptime(hs.uptime_sec)],
+            ["Disk", `${hs.disk_used_gb ?? 0}/${hs.disk_total_gb ?? 0} GB`],
+          ];
+      if (!offline && gpuName) {
+        chips.push(["GPU", `${gpuShort} · ${gpuTemp}°C`]);
+      }
+      chips.forEach(([label, value]) => {
+        const chip = document.createElement("div");
+        chip.className = "office-host-chip";
+        chip.innerHTML = `<div class="meta-label">${label}</div><div class="meta-value">${value}</div>`;
+        els.officeHostChips.appendChild(chip);
+      });
+    }
+    let line = offline ? "sadu offline" : `cpu ${cpu}% · ram ${ram}% · disk ${disk}%`;
+    if (!offline && gpuName) {
+      const usedGb = (gpuUsedMb / 1024).toFixed(1);
+      const totalGb = (gpuTotalMb / 1024).toFixed(1);
+      line = `${gpuShort} · gpu ${gpuUtil}% · ${usedGb}/${totalGb} GB · ${gpuTemp}°C`;
+    }
+    if (els.officeHostFront) els.officeHostFront.textContent = line;
+  }
+
+  function renderOffice(office) {
+    const apps = Array.isArray(office && office.apps) ? office.apps : [];
+    const counts = officeCounts(apps);
+    const offline = office && office.ok === false;
+    if (office && typeof office.legacy_markups === "boolean") {
+      legacyMarkups = office.legacy_markups;
+    } else if (office && office.legacy_mode) {
+      legacyMarkups = office.legacy_mode !== "remote";
+    }
+    syncLegacyModeUi();
+    const downTotal = counts.down + counts.error;
+    let summary = offline ? (office.error || "sadu unreachable") : "all up";
+    let summaryTone = offline ? "is-muted" : "is-ok";
+    if (!offline && downTotal > 0) {
+      summary = `${downTotal} down`;
+      summaryTone = "is-bad";
+    } else if (!offline && counts.building > 0 && counts.up === 0) {
+      summary = `${counts.building} build`;
+      summaryTone = "is-muted";
+    }
+    if (els.officeSummary) {
+      els.officeSummary.textContent = summary;
+      els.officeSummary.classList.remove("is-ok", "is-bad", "is-muted");
+      els.officeSummary.classList.add(summaryTone);
+    }
+    if (els.officeSummaryBack) {
+      els.officeSummaryBack.textContent = offline
+        ? summary
+        : `${counts.up} up · ${counts.building} build · ${counts.down} down` +
+          (counts.error ? ` · ${counts.error} err` : "");
+    }
+    const err = offline ? (office.error || "sadu unreachable") : "";
+    if (els.officeError) {
+      els.officeError.textContent = err;
+      els.officeError.classList.toggle("hidden", !err);
+    }
+    if (els.officeErrorBack) {
+      els.officeErrorBack.textContent = err;
+      els.officeErrorBack.classList.toggle("hidden", !err);
+    }
+    if (els.officeHost) {
+      const host = (office && (office.hostname || office.host)) || "sadu";
+      const projects = (office && office.projects) || "";
+      els.officeHost.textContent = projects ? `${host} · ${projects}` : host;
+    }
+    renderOfficeHostStats(office || {});
+    if (els.officeStats) {
+      els.officeStats.innerHTML = "";
+      [
+        ["up", "Up", counts.up],
+        ["building", "Build", counts.building],
+        ["down", "Down", counts.down],
+        ["error", "Error", counts.error],
+      ].forEach(([key, label, value]) => {
+        const chip = document.createElement("div");
+        chip.className = `office-stat ${key}`;
+        chip.innerHTML = `<div class="office-stat-label">${label}</div><div class="office-stat-value">${value}</div>`;
+        els.officeStats.appendChild(chip);
+      });
+    }
+    if (els.officeFrontList) {
+      els.officeFrontList.innerHTML = "";
+      const ordered = apps.slice().sort((a, b) => {
+        const d = statusRank(a.status) - statusRank(b.status);
+        if (d !== 0) return d;
+        return String(a.id || "").localeCompare(String(b.id || ""));
+      });
+      ordered.forEach((app) => {
+        const status = app.status || "down";
+        const li = document.createElement("li");
+        li.className = `office-front-item ${status}`;
+        const name = document.createElement("span");
+        name.className = "office-front-name";
+        name.textContent = app.id || "app";
+        const mark = document.createElement("span");
+        mark.className = "office-front-mark";
+        mark.textContent = statusMark(status);
+        li.appendChild(name);
+        li.appendChild(mark);
+        els.officeFrontList.appendChild(li);
+      });
+    }
+    if (!els.officeList) return;
+    els.officeList.innerHTML = "";
+    const orderedApps = apps.slice().sort((a, b) => {
+      const d = statusRank(a.status) - statusRank(b.status);
+      if (d !== 0) return d;
+      return String(a.id || "").localeCompare(String(b.id || ""));
+    });
+    orderedApps.forEach((app) => {
+      const status = app.status || "down";
+      const pids = Array.isArray(app.pids) ? app.pids : [];
+      const li = document.createElement("li");
+      li.className = "office-row";
+      li.dataset.status = status;
+
+      const top = document.createElement("div");
+      top.className = "office-row-top";
+
+      const main = document.createElement("div");
+      main.className = "office-row-main";
+      const title = document.createElement("div");
+      title.className = "office-row-title";
+      title.textContent = app.id;
+      const meta = document.createElement("div");
+      meta.className = "office-row-meta";
+      meta.textContent = `:${app.port}${app.dir ? " · " + app.dir : ""}`;
+      const detail = document.createElement("div");
+      detail.className = "office-row-detail";
+      const bits = [];
+      if (app.detail) bits.push(app.detail);
+      else if (app.id === "legacy") bits.push(legacyMarkups ? "markups" : "remote");
+      if (app.mode && app.id === "legacy" && !(app.detail || "").includes(app.mode)) bits.push(app.mode);
+      if (pids.length) bits.push(`pid ${pids.join(",")}`);
+      detail.textContent = bits.join(" · ") || "—";
+      main.appendChild(title);
+      main.appendChild(meta);
+      main.appendChild(detail);
+
+      const badge = document.createElement("span");
+      badge.className = `office-badge ${status}`;
+      badge.textContent = status;
+
+      top.appendChild(main);
+      top.appendChild(badge);
+
+      const btns = document.createElement("div");
+      btns.className = "office-row-btns";
+      const actions =
+        status === "up" || status === "building"
+          ? [
+              ["restart", "Restart"],
+              ["stop", "Stop"],
+            ]
+          : [
+              ["start", "Start"],
+              ["restart", "Restart"],
+            ];
+      actions.forEach(([action, label]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = label;
+        b.dataset.officeAction = action;
+        b.dataset.officeId = app.id;
+        if (officeBusy) b.disabled = true;
+        btns.appendChild(b);
+      });
+      const envBtn = document.createElement("button");
+      envBtn.type = "button";
+      envBtn.textContent = "Env";
+      envBtn.dataset.officeEnv = app.id;
+      if (app.id === "legacy") {
+        envBtn.disabled = true;
+        envBtn.title = "legacy uses .config.v.json";
+      } else if (officeBusy) {
+        envBtn.disabled = true;
+      }
+      btns.appendChild(envBtn);
+
+      li.appendChild(top);
+      li.appendChild(btns);
+      els.officeList.appendChild(li);
+    });
+
+    if (els.officeActions) {
+      els.officeActions.querySelectorAll("button").forEach((b) => {
+        b.disabled = officeBusy;
+      });
+    }
+    if (els.officeMode) {
+      els.officeMode.querySelectorAll("button").forEach((b) => {
+        b.disabled = officeBusy;
+      });
+    }
+  }
+
+  function officePayloadFromAction(data) {
+    const prev = (lastStatus && lastStatus.office) || {};
+    return {
+      ok: !!data.ok,
+      error: data.error || "",
+      apps: data.apps || prev.apps || [],
+      host: data.hostname || data.host || prev.hostname || prev.host || "",
+      hostname: data.hostname || data.host || prev.hostname || prev.host || "",
+      projects: data.projects || prev.projects || "",
+      host_stats: data.host_stats || prev.host_stats || {},
+      legacy_markups: typeof data.legacy_markups === "boolean" ? data.legacy_markups : prev.legacy_markups,
+      legacy_mode: data.legacy_mode || prev.legacy_mode,
+    };
+  }
+
+  function setOfficeEnvMsg(text, isError) {
+    if (!els.officeEnvMsg) return;
+    els.officeEnvMsg.textContent = text || "";
+    els.officeEnvMsg.classList.toggle("hidden", !text);
+    els.officeEnvMsg.classList.toggle("is-error", !!isError);
+  }
+
+  function closeOfficeEnv() {
+    officeEnvAppId = "";
+    if (els.officeEnv) {
+      els.officeEnv.classList.add("hidden");
+      els.officeEnv.setAttribute("aria-hidden", "true");
+    }
+    if (els.officeEnvEditor) els.officeEnvEditor.value = "";
+    setOfficeEnvMsg("", false);
+  }
+
+  function openOfficeEnvShell(id, path, content, exists) {
+    officeEnvAppId = id || "";
+    if (els.officeEnvTitle) els.officeEnvTitle.textContent = `${id} · .env`;
+    if (els.officeEnvPath) {
+      els.officeEnvPath.textContent = path || (exists === false ? "(new file)" : "—");
+    }
+    if (els.officeEnvEditor) els.officeEnvEditor.value = content || "";
+    setOfficeEnvMsg(exists === false ? "File missing — Save will create .env" : "", false);
+    if (els.officeEnv) {
+      els.officeEnv.classList.remove("hidden");
+      els.officeEnv.setAttribute("aria-hidden", "false");
+    }
+    if (els.officeEnvEditor) els.officeEnvEditor.focus();
+  }
+
+  async function officeAction(action, id, extra) {
+    if (officeBusy) return null;
+    officeBusy = true;
+    if (els.officeActions) {
+      els.officeActions.querySelectorAll("button").forEach((b) => {
+        b.disabled = true;
+      });
+    }
+    if (els.officeMode) {
+      els.officeMode.querySelectorAll("button").forEach((b) => {
+        b.disabled = true;
+      });
+    }
+    if (els.officeList) {
+      els.officeList.querySelectorAll("button").forEach((b) => {
+        b.disabled = true;
+      });
+    }
+    if (els.officeEnvSave) els.officeEnvSave.disabled = true;
+    if (els.officeEnvSaveRestart) els.officeEnvSaveRestart.disabled = true;
+    let data = null;
+    try {
+      const body = Object.assign(
+        { action, id: id || "all", legacy_markups: legacyMarkups },
+        extra || {}
+      );
+      const res = await fetch("/api/office", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      data = await res.json().catch(() => ({}));
+      if (data && data.apps) {
+        const next = officePayloadFromAction(data);
+        if (lastStatus) lastStatus.office = next;
+        officeBusy = false;
+        if (action !== "get-env") renderOffice(next);
+      } else if (action !== "get-env") {
+        officeBusy = false;
+        await fetchStatus();
+      }
+    } catch (_) {
+      data = { ok: false, error: "request failed" };
+    } finally {
+      officeBusy = false;
+      if (els.officeActions) {
+        els.officeActions.querySelectorAll("button").forEach((b) => {
+          b.disabled = false;
+        });
+      }
+      if (els.officeMode) {
+        els.officeMode.querySelectorAll("button").forEach((b) => {
+          b.disabled = false;
+        });
+      }
+      if (els.officeList) {
+        els.officeList.querySelectorAll("button").forEach((b) => {
+          b.disabled = false;
+        });
+      }
+      if (els.officeEnvSave) els.officeEnvSave.disabled = false;
+      if (els.officeEnvSaveRestart) els.officeEnvSaveRestart.disabled = false;
+    }
+    return data;
+  }
+
+  async function openOfficeEnv(id) {
+    if (!id || id === "legacy") {
+      openOfficeEnvShell("legacy", "", "", false);
+      setOfficeEnvMsg("legacy uses .config.v.json — no .env", true);
+      if (els.officeEnvEditor) els.officeEnvEditor.disabled = true;
+      if (els.officeEnvSave) els.officeEnvSave.disabled = true;
+      if (els.officeEnvSaveRestart) els.officeEnvSaveRestart.disabled = true;
+      return;
+    }
+    if (els.officeEnvEditor) els.officeEnvEditor.disabled = false;
+    const data = await officeAction("get-env", id);
+    if (!data || !data.ok) {
+      openOfficeEnvShell(id, "", "", false);
+      setOfficeEnvMsg((data && (data.error || data.detail)) || "failed to load .env", true);
+      return;
+    }
+    openOfficeEnvShell(id, data.path || "", data.content || "", !!data.exists);
+  }
+
+  async function saveOfficeEnv(restart) {
+    if (!officeEnvAppId || officeEnvAppId === "legacy") return;
+    const content = els.officeEnvEditor ? els.officeEnvEditor.value : "";
+    const action = restart ? "set-env-restart" : "set-env";
+    setOfficeEnvMsg(restart ? "Saving & restarting…" : "Saving…", false);
+    const data = await officeAction(action, officeEnvAppId, { content });
+    if (!data || !data.ok) {
+      setOfficeEnvMsg((data && (data.error || data.detail)) || "save failed", true);
+      return;
+    }
+    setOfficeEnvMsg(restart ? "Saved & restarted" : "Saved", false);
+    if (els.officeEnvPath && data.path) els.officeEnvPath.textContent = data.path;
   }
 
   // =========================================================================
@@ -713,238 +1184,1050 @@
       head.innerHTML = `<span>${col.name || "—"}</span><span class="issue-count">${col.count ?? (col.issues || []).length}</span>`;
       const ul = document.createElement("ul");
       ul.className = "issue-list";
-      renderIssueList(ul, col.issues || []);
+      renderIssueList(ul, col.issues || [], {
+        kind: "todo",
+        browseBase: j.browse_base || "",
+      });
       wrap.appendChild(head);
       wrap.appendChild(ul);
       els.jiraBoardFull.appendChild(wrap);
     });
   }
 
-  // =========================================================================
-  // Music panel rendering (now playing, controls, device)
-  // =========================================================================
-  function setBtDeviceUI(name) {
-    if (!els.musicDevice) return;
-    const label = String(name || "").trim();
-    if (label) {
-      els.musicDevice.textContent = label;
-      els.musicDevice.hidden = false;
-    } else {
-      els.musicDevice.textContent = "";
-      els.musicDevice.hidden = true;
-    }
+  function showChatError(msg) {
+    if (!els.chatError) return;
+    els.chatError.textContent = msg || "Ask error";
+    els.chatError.classList.remove("hidden");
+    if (chatErrorTimer) clearTimeout(chatErrorTimer);
+    chatErrorTimer = setTimeout(() => {
+      els.chatError.classList.add("hidden");
+    }, 4000);
   }
 
-  function renderMusic(m) {
-    const music = m || {};
-    const playing = !!music.playing;
-    const paused = !!music.paused;
-    const trackId = String(music.track_id || "");
-    const trackChanged = trackId && trackId !== musicTrackId;
-
-    if (music.switching) setNextLoading(true);
-    else if (musicNextLoading) setNextLoading(false);
-
-    els.blockMusic.classList.toggle("idle", !playing);
-    musicPlaying = playing;
-    musicPaused = paused;
-    musicTrackId = trackId;
-    musicDur = Number(music.duration) || 0;
-    musicPos = Number(music.time_pos) || 0;
-
-    if (music.buffering) {
-      els.blockMusic.classList.remove("idle");
-      els.blockMusic.classList.add("is-buffering");
-      // Wave start → Starting…; track switch without file → Loading… / title if known.
-      const bufTitle = (music.title && music.title !== "Starting…")
-        ? music.title
-        : (music.title === "Starting…" ? "Starting…" : "Loading…");
-      els.musicTitle.textContent = bufTitle || "Loading…";
-      els.musicArtist.textContent = music.artists || "Yandex Music";
-      if (!music.track_id) musicTrackId = "";
-      musicPos = 0;
-      musicDur = Number(music.duration) || 0;
-      paintMusicProgress();
-      if (!music.cover_url) {
-        lastCoverUrl = "";
-        els.musicCover.removeAttribute("src");
-        els.musicCover.hidden = true;
-        els.musicAmbient.style.backgroundImage = "";
-      }
-      clearLyricsUI("Загрузка…");
-      if (music.volume != null) setVolumeUI(music.volume);
-      setBtDeviceUI(music.bt_device);
-      stopMusicTick();
-      return;
-    }
-    els.blockMusic.classList.remove("is-buffering");
-
-    if (!playing) {
-      els.musicTitle.textContent = "Nothing playing";
-      els.musicArtist.textContent = "Yandex Music";
-      musicPos = 0;
-      musicDur = 0;
-      paintMusicProgress();
-      if (music.volume != null) setVolumeUI(music.volume);
-      setBtDeviceUI(music.bt_device);
-      els.musicAmbient.style.backgroundImage = "";
-      lastCoverUrl = "";
-      els.musicCover.removeAttribute("src");
-      els.musicCover.hidden = true;
-      stopMusicTick();
-      return;
-    }
-
-    els.musicTitle.textContent = music.title || "—";
-    els.musicArtist.textContent = music.artists || "—";
-    setBtDeviceUI(music.bt_device);
-    paintMusicProgress();
-    if (trackChanged || (trackId && trackId !== lyricsTrackId)) {
-      if (expandMode === "music") loadMusicLyrics(trackId);
-      else {
-        lyricsTrackId = "";
-        lyricsLines = [];
-        lyricsActiveIdx = -1;
-      }
-    } else if (expandMode === "music") {
-      paintLyricsActive(musicPos);
-    }
-    if (music.volume != null) setVolumeUI(music.volume);
-
-    els.iconPause.classList.toggle("hidden", paused);
-    els.iconPlay.classList.toggle("hidden", !paused);
-
-    const cover = music.cover_url || "";
-    if (trackChanged) {
-      // Drop stale artwork immediately so previous cover never sticks
-      lastCoverUrl = "";
-      els.musicCover.removeAttribute("src");
-      els.musicAmbient.style.backgroundImage = "";
-      els.musicCover.hidden = true;
-    }
-    if (cover && cover !== lastCoverUrl) {
-      els.musicCover.src = cover;
-      els.musicCover.hidden = false;
-      els.musicAmbient.style.backgroundImage = `url("${cover}")`;
-      lastCoverUrl = cover;
-    } else if (!cover) {
-      els.musicCover.removeAttribute("src");
-      els.musicCover.hidden = true;
-      els.musicAmbient.style.backgroundImage = "";
-      lastCoverUrl = "";
-    }
-
-    if (playing && !paused) startMusicTick();
-    else stopMusicTick();
+  function setOrbState(state) {
+    if (!els.assistantOrb) return;
+    els.assistantOrb.classList.remove("idle", "thinking", "talking");
+    els.assistantOrb.classList.add(state || "idle");
   }
 
-  function setNextLoading(on) {
-    musicNextLoading = !!on;
-    const btn = els.btnNext;
-    if (btn) {
-      btn.classList.toggle("is-loading", musicNextLoading);
-      btn.disabled = musicNextLoading;
+  function setAskControlsDisabled(on) {
+    if (els.chatSend) els.chatSend.disabled = on || llmBusy;
+    if (els.chatClear) els.chatClear.disabled = false;
+    if (els.askActions) {
+      els.askActions.querySelectorAll("[data-ask-mode]").forEach((btn) => {
+        btn.disabled = on || llmBusy;
+      });
     }
-    if (musicNextSafetyTimer) {
-      clearTimeout(musicNextSafetyTimer);
-      musicNextSafetyTimer = null;
-    }
-    if (musicNextLoading) {
-      musicNextSafetyTimer = setTimeout(() => setNextLoading(false), 20000);
-    }
+    syncLlmSegDisabled();
   }
 
-  function setMusicBusy(busy, sourceBtn) {
-    musicBusy = busy;
-    els.blockMusic.classList.toggle("is-busy", busy);
-    document.querySelectorAll("[data-action]").forEach((btn) => {
-      btn.disabled = busy;
-      btn.classList.toggle("is-loading", busy && btn === sourceBtn);
+  function syncLlmSegDisabled() {
+    if (!els.chatModelSeg) return;
+    els.chatModelSeg.querySelectorAll("[data-llm]").forEach((btn) => {
+      btn.disabled = llmBusy || chatLoading;
     });
-    // Preserve next spinner if track is still switching.
-    if (musicNextLoading && els.btnNext) {
-      els.btnNext.classList.add("is-loading");
-      els.btnNext.disabled = true;
+  }
+
+  function normalizeChatFont(size) {
+    const raw = String(size || "").trim();
+    if (CHAT_FS_MAP[raw]) return raw;
+    if (CHAT_FS_LEGACY[raw]) return CHAT_FS_LEGACY[raw];
+    return "16";
+  }
+
+  function applyChatFont(size) {
+    const key = normalizeChatFont(size);
+    chatFs = key;
+    if (els.blockChat) els.blockChat.style.setProperty("--chat-fs", CHAT_FS_MAP[key]);
+    try {
+      localStorage.setItem(CHAT_FS_KEY, key);
+    } catch (_) {}
+    if (els.chatFontSeg) {
+      els.chatFontSeg.querySelectorAll("[data-fs]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-fs") === key);
+      });
     }
   }
 
-  async function musicAction(action, sourceBtn) {
-    if (!action) return;
-    if (action === "next" && musicNextLoading) return;
-    // pause/stop/volume must work while Next is loading
-    if (musicBusy && action !== "volume" && action !== "stop" && action !== "pause") return;
-    if ((action === "pause" || action === "stop") && musicNextLoading) {
-      setNextLoading(false);
-    }
-    musicEpoch += 1;
-    const prevPaused = musicPaused;
-    if (action === "pause" && musicPlaying) {
-      musicPaused = !musicPaused;
-      els.iconPause.classList.toggle("hidden", musicPaused);
-      els.iconPlay.classList.toggle("hidden", !musicPaused);
-      if (musicPaused) stopMusicTick();
-      else startMusicTick();
-    }
-
-    const isNext = action === "next";
-    if (isNext) {
-      // Spinner only on Next — do not lock the whole music panel.
-      setNextLoading(true);
-    } else if (action !== "volume") {
-      setMusicBusy(true, sourceBtn || null);
-    }
-    enableKeepAwakeFromGesture();
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = setTimeout(() => ctrl && ctrl.abort(), 20000);
-    const clearBusySoon = () => setTimeout(() => setMusicBusy(false, null), 180);
+  function loadChatFont() {
+    let saved = "16";
     try {
-      const res = await fetch("/api/music", {
+      saved = localStorage.getItem(CHAT_FS_KEY) || "16";
+    } catch (_) {}
+    applyChatFont(saved);
+  }
+
+  function clearLlmStatusTimer() {
+    if (llmStatusTimer) {
+      clearTimeout(llmStatusTimer);
+      llmStatusTimer = null;
+    }
+  }
+
+  function showLlmStatus(text, sticky) {
+    clearLlmStatusTimer();
+    setAskStatus(text || "Меняю модель…");
+    if (els.chatThinking) els.chatThinking.classList.remove("hidden");
+    if (!sticky) {
+      llmStatusTimer = setTimeout(() => {
+        if (!chatLoading && !llmBusy && els.chatThinking) {
+          els.chatThinking.classList.add("hidden");
+        }
+        llmStatusTimer = null;
+      }, 2000);
+    }
+  }
+
+  function hideLlmStatus() {
+    clearLlmStatusTimer();
+    if (!chatLoading && els.chatThinking) {
+      els.chatThinking.classList.add("hidden");
+    }
+  }
+
+  function setChatSettingsOpen(open) {
+    chatSettingsOpen = !!open;
+    if (els.chatSettings) els.chatSettings.classList.toggle("hidden", !chatSettingsOpen);
+    if (els.chatSettingsBtn) {
+      els.chatSettingsBtn.classList.toggle("is-open", chatSettingsOpen);
+      els.chatSettingsBtn.setAttribute("aria-expanded", chatSettingsOpen ? "true" : "false");
+    }
+    if (chatSettingsOpen) refreshLlmInfo();
+  }
+
+  function renderLlmInfo(info) {
+    llmInfo = info || llmInfo;
+    const id = llmInfo.id || null;
+    if (els.chatModelSeg) {
+      els.chatModelSeg.querySelectorAll("[data-llm]").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.getAttribute("data-llm") === id);
+      });
+    }
+    if (els.chatModelMeta) {
+      const label = llmInfo.label || (id ? id.toUpperCase() : "—");
+      let status = "недоступно";
+      if (llmInfo.switching) status = "переключаю…";
+      else if (llmInfo.ready) status = "ready";
+      else if (llmInfo.active) status = "загрузка…";
+      els.chatModelMeta.textContent = `${label} · ${status}`;
+    }
+    syncLlmSegDisabled();
+  }
+
+  async function refreshLlmInfo() {
+    try {
+      const res = await fetch("/api/office", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action }),
+        body: JSON.stringify({ action: "get-llm" }),
         cache: "no-store",
-        signal: ctrl ? ctrl.signal : undefined,
       });
       const data = await res.json().catch(() => ({}));
-      musicEpoch += 1;
-      if (data.accepted || data.ok) {
-        if (data.music) renderMusic(data.music);
-        if (isNext) {
-          // Keep Next loader until SSE/poll clears music.switching.
-          if (data.music && data.music.switching === false) setNextLoading(false);
-          return;
-        }
-        clearBusySoon();
-        return;
+      if (data && data.ok) {
+        renderLlmInfo(data);
+        return data;
       }
-      if (action === "pause") {
-        musicPaused = prevPaused;
-        els.iconPause.classList.toggle("hidden", musicPaused);
-        els.iconPlay.classList.toggle("hidden", !musicPaused);
+      renderLlmInfo({
+        id: null,
+        label: "—",
+        ready: false,
+        switching: false,
+        active: false,
+      });
+      if (els.chatModelMeta) {
+        els.chatModelMeta.textContent = (data && data.error) || "sadu unreachable";
       }
-      const err = String(data.error || "");
-      if (err && err !== "busy") showMusicError(err || "Music request failed");
-      if (data.music) renderMusic(data.music);
-      if (isNext) setNextLoading(false);
-    } catch (err) {
-      if (action === "pause") {
-        musicPaused = prevPaused;
-        els.iconPause.classList.toggle("hidden", musicPaused);
-        els.iconPlay.classList.toggle("hidden", !musicPaused);
-      }
-      const aborted = err && err.name === "AbortError";
-      showMusicError(aborted ? "Music timeout" : "Network error");
-      if (isNext) setNextLoading(false);
-    } finally {
-      clearTimeout(timer);
-      if (!isNext) setMusicBusy(false, null);
+      return data;
+    } catch (_) {
+      if (els.chatModelMeta) els.chatModelMeta.textContent = "sadu unreachable";
+      return null;
     }
   }
 
-  function renderIssueList(ul, issues) {
+  function stopLlmPoll() {
+    if (llmPollTimer) {
+      clearInterval(llmPollTimer);
+      llmPollTimer = null;
+    }
+  }
+
+  function startLlmPoll(expectId, label) {
+    stopLlmPoll();
+    const started = Date.now();
+    llmPollTimer = setInterval(async () => {
+      const data = await refreshLlmInfo();
+      const ready =
+        data &&
+        data.ok &&
+        data.ready &&
+        (!expectId || data.id === expectId) &&
+        !data.switching;
+      if (ready || Date.now() - started > 120000) {
+        stopLlmPoll();
+        llmBusy = false;
+        setAskControlsDisabled(chatLoading);
+        if (ready) {
+          const readyLabel = (data && data.label) || label || expectId;
+          showLlmStatus("Модель готова: " + readyLabel, false);
+        } else {
+          if (els.chatModelMeta) {
+            els.chatModelMeta.textContent =
+              (data && data.label ? data.label + " · " : "") + "timeout";
+          }
+          showLlmStatus("Не удалось сменить модель", false);
+        }
+      }
+    }, 2000);
+  }
+
+  async function switchLlm(modelId) {
+    const id = String(modelId || "").toLowerCase();
+    if (!id || llmBusy || chatLoading) return;
+    if (llmInfo.id === id && llmInfo.ready) return;
+    const label = id === "4b" ? "Qwen3.5 4B" : id === "9b" ? "Qwen3.5 9B" : id;
+    llmBusy = true;
+    setAskControlsDisabled(chatLoading);
+    showLlmStatus("Меняю модель на " + label + "…", true);
+    if (els.chatModelMeta) els.chatModelMeta.textContent = label + " · переключаю…";
+    try {
+      const res = await fetch("/api/office", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "set-llm", id }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!data || !data.ok) {
+        llmBusy = false;
+        setAskControlsDisabled(chatLoading);
+        if (els.chatModelMeta) {
+          els.chatModelMeta.textContent = (data && data.error) || "switch failed";
+        }
+        showLlmStatus((data && data.error) || "Не удалось сменить модель", false);
+        await refreshLlmInfo();
+        return;
+      }
+      renderLlmInfo(Object.assign({}, data, { switching: true, ready: false }));
+      startLlmPoll(id, label);
+    } catch (_) {
+      llmBusy = false;
+      setAskControlsDisabled(chatLoading);
+      if (els.chatModelMeta) els.chatModelMeta.textContent = "switch failed";
+      showLlmStatus("Не удалось сменить модель", false);
+    }
+  }
+
+  function setAskStatus(text) {
+    if (!els.chatThinking) return;
+    const value = typeof text === "object" && text ? text : { label: text };
+    const label = String(value.label || "").trim() || "Думаю...";
+    const sub = String(value.sub || "").trim();
+    const phase = String(value.phase || chatStatusPhase || "thinking");
+    chatStatusPhase = phase;
+    if (els.chatThinkingLabel) els.chatThinkingLabel.textContent = label;
+    if (els.chatThinkingSub) {
+      els.chatThinkingSub.textContent = sub || (
+        phase === "tooling" ? "Выполняю шаги" :
+        phase === "streaming" ? "Ответ уже приходит" :
+        phase === "error" ? "Что-то пошло не так" :
+        "Готовлю ответ"
+      );
+    }
+    if (els.chatThinkingBar) els.chatThinkingBar.dataset.phase = phase;
+    els.chatThinking.dataset.phase = phase;
+    els.chatThinking.classList.remove("hidden");
+  }
+
+  function clearAskThinkingTimer() {
+    if (chatThinkingTimer) {
+      clearTimeout(chatThinkingTimer);
+      chatThinkingTimer = null;
+    }
+  }
+
+  function scheduleAskThinkingProgress() {
+    clearAskThinkingTimer();
+    if (!chatLoading || chatStatusPhase === "streaming") return;
+    chatThinkingTimer = setTimeout(() => {
+      if (!chatLoading || chatStatusPhase === "streaming") return;
+      setAskStatus({ label: "Собираю ответ...", sub: "Проверяю контекст", phase: "thinking" });
+      chatThinkingTimer = setTimeout(() => {
+        if (!chatLoading || chatStatusPhase === "streaming") return;
+        setAskStatus({ label: "Ещё работаю...", sub: "Ответ может быть длинным", phase: "thinking" });
+      }, 14000);
+    }, 6000);
+  }
+
+  function setAskLoading(on) {
+    chatLoading = !!on;
+    chatStreamSeen = false;
+    clearAskThinkingTimer();
+    if (els.chatThinking) {
+      if (chatLoading) {
+        setAskStatus({ label: "Думаю...", sub: "Готовлю ответ", phase: "thinking" });
+        scheduleAskThinkingProgress();
+      } else if (!llmBusy) {
+        els.chatThinking.classList.add("hidden");
+        if (els.chatThinkingLabel) els.chatThinkingLabel.textContent = "Думаю...";
+        if (els.chatThinkingSub) els.chatThinkingSub.textContent = "Готовлю ответ";
+        delete els.chatThinking.dataset.phase;
+      }
+    }
+    setAskControlsDisabled(chatLoading);
+    if (chatLoading) {
+      if (faceTalkTimer) {
+        clearTimeout(faceTalkTimer);
+        faceTalkTimer = null;
+      }
+      setOrbState("thinking");
+    } else if (!faceTalkTimer) {
+      setOrbState("idle");
+    }
+  }
+
+  function playOrbTalk() {
+    if (!els.assistantOrb) return;
+    if (faceTalkTimer) clearTimeout(faceTalkTimer);
+    setOrbState("talking");
+    faceTalkTimer = setTimeout(() => {
+      faceTalkTimer = null;
+      if (!chatLoading) setOrbState("idle");
+    }, 850);
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatInlineMd(text) {
+    let html = escapeHtml(text);
+    html = html.replace(/`([^`]+)`/g, "<code>$1</code>");
+    html = html.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    html = html.replace(/(^|[^*\n])\*([^*\n]+)\*(?!\*)/g, "$1<em>$2</em>");
+    return html;
+  }
+
+  function renderMarkdown(text) {
+    const lines = String(text || "").replace(/\r\n/g, "\n").split("\n");
+    const out = [];
+    let listType = null;
+
+    const closeList = () => {
+      if (!listType) return;
+      out.push(listType === "ol" ? "</ol>" : "</ul>");
+      listType = null;
+    };
+
+    lines.forEach((raw) => {
+      const line = raw.replace(/\s+$/g, "");
+      if (!line.trim()) {
+        closeList();
+        return;
+      }
+      const heading = line.match(/^(#{1,3})\s+(.+)$/);
+      if (heading) {
+        closeList();
+        const level = heading[1].length;
+        out.push(`<h${level}>${formatInlineMd(heading[2].trim())}</h${level}>`);
+        return;
+      }
+      const ul = line.match(/^\s*[-*•]\s+(.+)$/);
+      if (ul) {
+        if (listType !== "ul") {
+          closeList();
+          out.push("<ul>");
+          listType = "ul";
+        }
+        out.push(`<li>${formatInlineMd(ul[1].trim())}</li>`);
+        return;
+      }
+      const ol = line.match(/^\s*(\d+)[.)]\s+(.+)$/);
+      if (ol) {
+        if (listType !== "ol") {
+          closeList();
+          out.push("<ol>");
+          listType = "ol";
+        }
+        out.push(`<li>${formatInlineMd(ol[2].trim())}</li>`);
+        return;
+      }
+      closeList();
+      out.push(`<p>${formatInlineMd(line)}</p>`);
+    });
+    closeList();
+    return out.join("");
+  }
+
+  function syncHasImagesClass() {
+    if (!els.chatFace) return;
+    const live = !!(els.askImages && els.askImages.querySelector("img"));
+    const threaded = !!(els.askThread && els.askThread.querySelector(".ask-msg img.ask-shot"));
+    els.chatFace.classList.toggle("has-images", live || threaded);
+  }
+
+  function scrollAskThreadBottom() {
+    if (!els.askThread) return;
+    els.askThread.scrollTop = els.askThread.scrollHeight;
+  }
+
+  let streamingMsg = null;
+  let activeAskChoices = null;
+
+  function syncAskThreadEmpty() {
+    if (!els.askThread) return;
+    const has = !!els.askThread.querySelector(".ask-msg");
+    els.askThread.classList.toggle("empty", !has);
+  }
+
+  function clearAskThread() {
+    if (!els.askThread) return;
+    els.askThread.innerHTML = "";
+    streamingMsg = null;
+    activeAskChoices = null;
+    syncAskThreadEmpty();
+    syncHasImagesClass();
+  }
+
+  function clearAskChoices() {
+    if (activeAskChoices && activeAskChoices.isConnected) {
+      activeAskChoices.remove();
+    }
+    activeAskChoices = null;
+  }
+
+  function normalizeAskOptions(raw) {
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    const seen = {};
+    raw.forEach((item) => {
+      if (typeof item !== "string") return;
+      const label = item.replace(/\s+/g, " ").trim();
+      if (!label) return;
+      const key = label.toLowerCase();
+      if (seen[key]) return;
+      seen[key] = true;
+      out.push(label);
+    });
+    return out.slice(0, 4);
+  }
+
+  function submitAskChoice(label) {
+    const text = String(label || "").trim();
+    if (!text || chatLoading || llmBusy) return;
+    clearAskChoices();
+    sendAsk("ask", text);
+  }
+
+  function renderAskChoices(options, hostMsg) {
+    clearAskChoices();
+    const list = normalizeAskOptions(options);
+    if (!list.length || !els.askThread) return null;
+    const wrap = document.createElement("div");
+    wrap.className = "ask-choices";
+    list.forEach((label) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ask-choice";
+      btn.textContent = label;
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        submitAskChoice(label);
+      });
+      wrap.appendChild(btn);
+    });
+    const row = document.createElement("div");
+    row.className = "ask-choice-custom-row";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "ask-choice-custom";
+    input.placeholder = "Свой вариант";
+    input.autocomplete = "off";
+    const sendBtn = document.createElement("button");
+    sendBtn.type = "button";
+    sendBtn.className = "ask-choice-send";
+    sendBtn.textContent = "OK";
+    const submitCustom = () => {
+      submitAskChoice(input.value);
+    };
+    sendBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      submitCustom();
+    });
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        e.stopPropagation();
+        submitCustom();
+      }
+    });
+    input.addEventListener("click", (e) => e.stopPropagation());
+    input.addEventListener("pointerdown", (e) => e.stopPropagation());
+    row.appendChild(input);
+    row.appendChild(sendBtn);
+    wrap.appendChild(row);
+    wrap.addEventListener("click", (e) => e.stopPropagation());
+    wrap.addEventListener("pointerdown", (e) => e.stopPropagation());
+    if (hostMsg && hostMsg.isConnected) {
+      hostMsg.appendChild(wrap);
+    } else {
+      els.askThread.appendChild(wrap);
+    }
+    activeAskChoices = wrap;
+    scrollAskIfNeeded(true);
+    try {
+      input.focus();
+    } catch (_) {}
+    return wrap;
+  }
+
+  function isAskNearBottom(threshold) {
+    if (!els.askThread) return true;
+    const gap = els.askThread.scrollHeight - els.askThread.scrollTop - els.askThread.clientHeight;
+    return gap <= (threshold == null ? 80 : threshold);
+  }
+
+  function scrollAskIfNeeded(force) {
+    if (!els.askThread) return;
+    if (force || isAskNearBottom()) {
+      els.askThread.scrollTop = els.askThread.scrollHeight;
+    }
+  }
+
+  function ensureStreamingBubble(kind) {
+    if (streamingMsg && streamingMsg.isConnected) {
+      if (kind === "ask") streamingMsg.classList.add("clarify");
+      else streamingMsg.classList.remove("clarify");
+      return streamingMsg;
+    }
+    if (!els.askThread) return null;
+    const msg = document.createElement("div");
+    msg.className = "ask-msg assistant streaming";
+    if (kind === "ask") msg.classList.add("clarify");
+    const body = document.createElement("div");
+    body.className = "ask-msg-body";
+    msg.appendChild(body);
+    els.askThread.appendChild(msg);
+    streamingMsg = msg;
+    syncAskThreadEmpty();
+    scrollAskIfNeeded(true);
+    return msg;
+  }
+
+  function updateStreamingBubble(text, kind) {
+    const msg = ensureStreamingBubble(kind);
+    if (!msg) return;
+    const body = msg.querySelector(".ask-msg-body");
+    if (body) body.textContent = String(text || "");
+    if (els.chatThinking) els.chatThinking.classList.add("hidden");
+    setOrbState("talking");
+    scrollAskIfNeeded(false);
+  }
+
+  function removeStreamingBubble() {
+    if (streamingMsg && streamingMsg.isConnected) {
+      streamingMsg.remove();
+    }
+    streamingMsg = null;
+    syncAskThreadEmpty();
+  }
+
+  function finalizeStreamingBubble(reply, options) {
+    const opts = options && typeof options === "object" ? options : {};
+    const text = String(reply || "").trim();
+    const msg = streamingMsg && streamingMsg.isConnected ? streamingMsg : ensureStreamingBubble(opts.kind);
+    streamingMsg = null;
+    if (!msg) {
+      return appendAskMessage("assistant", text, opts);
+    }
+    msg.classList.remove("streaming");
+    if (opts.kind === "ask") msg.classList.add("clarify");
+    else msg.classList.remove("clarify");
+    const body = msg.querySelector(".ask-msg-body") || document.createElement("div");
+    body.className = "ask-msg-body";
+    if (!body.parentNode) msg.appendChild(body);
+    body.innerHTML = renderMarkdown(text);
+    let wrap = msg.querySelector(".ask-msg-images");
+    if (wrap) wrap.remove();
+    const images = Array.isArray(opts.images) ? opts.images : [];
+    if (images.length) {
+      wrap = document.createElement("div");
+      wrap.className = "ask-msg-images";
+      images.forEach((item) => {
+        if (!item || typeof item !== "object") return;
+        const url = String(item.url || "").trim();
+        if (!url) return;
+        const img = document.createElement("img");
+        img.className = "ask-shot";
+        img.src = url;
+        img.alt = String(item.summary || "screenshot");
+        img.dataset.url = url;
+        img.addEventListener("click", () => openAskLightbox(url));
+        wrap.appendChild(img);
+      });
+      msg.appendChild(wrap);
+    }
+    syncAskThreadEmpty();
+    syncHasImagesClass();
+    scrollAskIfNeeded(true);
+    return msg;
+  }
+
+  function collectLiveAskImages() {
+    if (!els.askImages) return [];
+    return Array.prototype.map
+      .call(els.askImages.querySelectorAll("img.ask-shot"), (img) => ({
+        url: String(img.dataset.url || "").trim(),
+        summary: String(img.alt || "screenshot"),
+      }))
+      .filter((item) => item.url);
+  }
+
+  function appendAskMessage(role, content, options) {
+    if (!els.askThread) return null;
+    const opts = options && typeof options === "object" ? options : {};
+    const text = String(content || "").trim();
+    if (!text && !(Array.isArray(opts.images) && opts.images.length)) return null;
+    const msg = document.createElement("div");
+    msg.className = "ask-msg " + (role === "user" ? "user" : "assistant");
+    if (opts.kind === "ask") msg.classList.add("clarify");
+    if (role === "user") {
+      const body = document.createElement("div");
+      body.className = "ask-msg-body";
+      body.textContent = text;
+      msg.appendChild(body);
+    } else {
+      const body = document.createElement("div");
+      body.className = "ask-msg-body";
+      body.innerHTML = renderMarkdown(text);
+      msg.appendChild(body);
+      const images = Array.isArray(opts.images) ? opts.images : [];
+      if (images.length) {
+        const wrap = document.createElement("div");
+        wrap.className = "ask-msg-images";
+        images.forEach((item) => {
+          if (!item || typeof item !== "object") return;
+          const url = String(item.url || "").trim();
+          if (!url) return;
+          const img = document.createElement("img");
+          img.className = "ask-shot";
+          img.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+          img.alt = String(item.summary || "screenshot");
+          img.loading = "lazy";
+          img.dataset.url = url;
+          img.tabIndex = 0;
+          img.setAttribute("role", "button");
+          img.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openAskLightbox(url);
+          });
+          img.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openAskLightbox(url);
+            }
+          });
+          wrap.appendChild(img);
+        });
+        if (wrap.childNodes.length) msg.appendChild(wrap);
+      }
+    }
+    els.askThread.appendChild(msg);
+    syncAskThreadEmpty();
+    syncHasImagesClass();
+    scrollAskThreadBottom();
+    return msg;
+  }
+
+  function renderAskHistory(messages) {
+    clearAskThread();
+    const list = Array.isArray(messages) ? messages : [];
+    list.forEach((item) => {
+      if (!item || typeof item !== "object") return;
+      const role = item.role === "user" ? "user" : "assistant";
+      const content = String(item.content || "").trim();
+      if (!content) return;
+      appendAskMessage(role, content);
+    });
+    syncAskThreadEmpty();
+    scrollAskThreadBottom();
+  }
+
+  async function loadChatHistory() {
+    try {
+      const res = await fetch("/api/chat/history", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json().catch(() => null);
+      if (!data || !data.ok || !Array.isArray(data.messages)) return;
+      renderAskHistory(data.messages);
+    } catch (_) {}
+  }
+
+  function closeAskLightbox() {
+    if (!els.askLightbox) return;
+    els.askLightbox.classList.add("hidden");
+    els.askLightbox.setAttribute("aria-hidden", "true");
+    if (els.askLightboxImg) {
+      els.askLightboxImg.removeAttribute("src");
+    }
+  }
+
+  function openAskLightbox(url) {
+    if (!els.askLightbox || !els.askLightboxImg || !url) return;
+    els.askLightboxImg.src = url;
+    els.askLightbox.classList.remove("hidden");
+    els.askLightbox.setAttribute("aria-hidden", "false");
+  }
+
+  function clearAskImages() {
+    if (!els.askImages) return;
+    els.askImages.innerHTML = "";
+    els.askImages.classList.add("hidden");
+    syncHasImagesClass();
+    closeAskLightbox();
+  }
+
+  function appendAskImage(item) {
+    if (!els.askImages || !item || typeof item !== "object") return;
+    const url = String(item.url || "").trim();
+    if (!url) return;
+    const exists = Array.prototype.some.call(
+      els.askImages.querySelectorAll("img.ask-shot"),
+      (img) => img.dataset.url === url
+    );
+    if (exists) return;
+    const img = document.createElement("img");
+    img.className = "ask-shot";
+    img.src = url + (url.includes("?") ? "&" : "?") + "t=" + Date.now();
+    img.alt = String(item.summary || "screenshot");
+    img.loading = "lazy";
+    img.dataset.url = url;
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openAskLightbox(url);
+    });
+    img.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openAskLightbox(url);
+      }
+    });
+    els.askImages.appendChild(img);
+    els.askImages.classList.remove("hidden");
+    syncHasImagesClass();
+  }
+
+  function setAskImages(images) {
+    clearAskImages();
+    const list = Array.isArray(images) ? images : [];
+    list.forEach((item) => appendAskImage(item));
+  }
+
+  function appendAskAction(item) {
+    if (!els.askToolstrip || !item || typeof item !== "object") return;
+    const chip = document.createElement("span");
+    chip.className = "ask-toolchip" + (item.ok === false ? " err" : "");
+    chip.textContent = String(item.summary || item.tool || "tool").trim();
+    els.askToolstrip.appendChild(chip);
+    els.askToolstrip.classList.remove("hidden");
+    if (chatLoading && !chatStreamSeen) {
+      setAskStatus({
+        label: item.ok === false ? "Что-то не сработало" : "Выполняю шаг...",
+        sub: String(item.summary || item.tool || "Обрабатываю действие").trim(),
+        phase: item.ok === false ? "error" : "tooling",
+      });
+    }
+  }
+
+  function setAskToolstrip(actions) {
+    if (!els.askToolstrip) return;
+    const list = Array.isArray(actions) ? actions : [];
+    els.askToolstrip.innerHTML = "";
+    if (!list.length) {
+      els.askToolstrip.classList.add("hidden");
+      return;
+    }
+    list.forEach((item) => appendAskAction(item));
+  }
+
+  async function readChatSse(res, handlers) {
+    if (!res.body || !res.body.getReader) {
+      const data = await res.json().catch(() => ({}));
+      if (data && data.ok && typeof data.reply === "string") {
+        handlers.onDone && handlers.onDone(data);
+        return;
+      }
+      throw new Error((data && data.error) || "Не удалось выполнить запрос.");
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let eventName = "message";
+    let dataLines = [];
+    let terminal = false;
+
+    const flush = () => {
+      if (!dataLines.length) {
+        eventName = "message";
+        return;
+      }
+      const raw = dataLines.join("\n");
+      dataLines = [];
+      const name = eventName || "message";
+      eventName = "message";
+      let data = {};
+      try {
+        data = JSON.parse(raw);
+      } catch (_) {
+        data = { text: raw };
+      }
+      if (name === "status" && handlers.onStatus) handlers.onStatus(data);
+      else if (name === "action" && handlers.onAction) handlers.onAction(data);
+      else if (name === "image" && handlers.onImage) handlers.onImage(data);
+      else if (name === "delta" && handlers.onDelta) handlers.onDelta(data);
+      else if (name === "done" && handlers.onDone) {
+        handlers.onDone(data);
+        terminal = true;
+      } else if (name === "error" && handlers.onError) {
+        handlers.onError(data);
+        terminal = true;
+      }
+    };
+
+    try {
+      while (!terminal) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        buffer = buffer.replace(/\r\n/g, "\n");
+        let idx;
+        while (!terminal && (idx = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 1);
+          if (!line) {
+            flush();
+            continue;
+          }
+          if (line.startsWith(":")) continue;
+          if (line.startsWith("event:")) {
+            eventName = line.slice(6).trim();
+            continue;
+          }
+          if (line.startsWith("data:")) {
+            dataLines.push(line.slice(5).trimStart());
+          }
+        }
+      }
+      if (!terminal && buffer.trim()) {
+        const line = buffer.trim();
+        if (line.startsWith("event:")) eventName = line.slice(6).trim();
+        else if (line.startsWith("data:")) dataLines.push(line.slice(5).trimStart());
+        flush();
+      }
+    } finally {
+      try {
+        await reader.cancel();
+      } catch (_) {}
+    }
+  }
+
+  async function clearAsk() {
+    if (chatAbort) {
+      try {
+        chatAbort.abort();
+      } catch (_) {}
+      chatAbort = null;
+    }
+    setAskLoading(false);
+    if (els.chatError) els.chatError.classList.add("hidden");
+    if (els.chatInput) {
+      els.chatInput.value = "";
+      els.chatInput.focus();
+    }
+    clearAskThread();
+    clearAskChoices();
+    setAskToolstrip([]);
+    clearAskImages();
+    setOrbState("idle");
+    try {
+      await fetch("/api/chat/clear", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        cache: "no-store",
+      });
+    } catch (_) {}
+  }
+
+  async function sendAsk(mode, textOverride) {
+    if (chatLoading || llmBusy) return;
+    const askMode = mode || "ask";
+    let text = "";
+    if (askMode === "ask") {
+      text = String(textOverride != null ? textOverride : (els.chatInput && els.chatInput.value) || "").trim();
+      if (!text) return;
+      if (els.chatInput) {
+        els.chatInput.value = "";
+        els.chatInput.focus();
+      }
+    }
+    enableKeepAwakeFromGesture();
+    if (chatAbort) {
+      try {
+        chatAbort.abort();
+      } catch (_) {}
+    }
+    chatAbort = new AbortController();
+    const abortSignal = chatAbort.signal;
+    const queryLabel =
+      askMode === "ask"
+        ? text
+        : askMode === "brief"
+          ? "Brief"
+          : askMode === "jira"
+            ? "Jira"
+            : askMode === "system"
+              ? "System"
+              : askMode;
+    clearAskChoices();
+    appendAskMessage("user", queryLabel);
+    scrollAskIfNeeded(true);
+    setAskLoading(true);
+    setAskToolstrip([]);
+    clearAskImages();
+    removeStreamingBubble();
+    if (els.chatError) els.chatError.classList.add("hidden");
+    const payload = { mode: askMode };
+    if (askMode === "ask") payload.text = text;
+    let finished = false;
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "text/event-stream",
+        },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+        signal: abortSignal,
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error((data && data.error) || "Не удалось выполнить запрос.");
+      }
+      await readChatSse(res, {
+        onStatus: (data) => {
+          if (streamingMsg && streamingMsg.isConnected) return;
+          setAskStatus({
+            label: (data && data.text) || "Думаю...",
+            sub: chatStatusPhase === "streaming" ? "Ответ уже приходит" : "Готовлю ответ",
+            phase: chatStatusPhase === "streaming" ? "streaming" : "thinking",
+          });
+        },
+        onAction: (data) => {
+          appendAskAction(data);
+          if (data && typeof data.url === "string" && data.url.trim()) {
+            appendAskImage({ url: data.url.trim(), summary: data.summary || data.tool });
+          }
+          scrollAskIfNeeded(false);
+        },
+        onImage: (data) => {
+          appendAskImage(data);
+          scrollAskIfNeeded(false);
+        },
+        onDelta: (data) => {
+          chatStreamSeen = true;
+          setAskStatus({
+            label: "Пишу ответ...",
+            sub: (data && data.kind === "ask") ? "Уточняю формулировку" : "Ответ уже приходит",
+            phase: "streaming",
+          });
+          updateStreamingBubble(
+            (data && data.text) || "",
+            data && data.kind === "ask" ? "ask" : "final"
+          );
+        },
+        onDone: (data) => {
+          finished = true;
+          setAskLoading(false);
+          setAskToolstrip([]);
+          if (!data || !data.ok || typeof data.reply !== "string" || !data.reply.trim()) {
+            removeStreamingBubble();
+            showChatError((data && data.error) || "Не удалось выполнить запрос.");
+            if (askMode === "ask" && els.chatInput) els.chatInput.value = text;
+            return;
+          }
+          let images = Array.isArray(data.images) ? data.images.slice() : [];
+          if (!images.length && Array.isArray(data.actions)) {
+            data.actions.forEach((item) => {
+              if (item && typeof item.url === "string" && item.url.trim()) {
+                images.push({ url: item.url.trim(), summary: item.summary || item.tool });
+              }
+            });
+          }
+          if (!images.length) images = collectLiveAskImages();
+          clearAskImages();
+          const msg = finalizeStreamingBubble(data.reply.trim(), {
+            kind: data.kind,
+            images,
+          });
+          if (data.kind === "ask") {
+            renderAskChoices(data.options, msg);
+          }
+          playOrbTalk();
+        },
+        onError: (data) => {
+          finished = true;
+          setAskLoading(false);
+          removeStreamingBubble();
+          clearAskChoices();
+          setAskToolstrip([]);
+          showChatError((data && data.error) || "Не удалось выполнить запрос.");
+          if (askMode === "ask" && els.chatInput) els.chatInput.value = text;
+          if (data && Array.isArray(data.images) && data.images.length) {
+            setAskImages(data.images);
+          }
+        },
+      });
+      if (!finished && !abortSignal.aborted) {
+        removeStreamingBubble();
+        clearAskChoices();
+        setAskToolstrip([]);
+        showChatError("Не удалось выполнить запрос.");
+        if (askMode === "ask" && els.chatInput) els.chatInput.value = text;
+      }
+    } catch (err) {
+      removeStreamingBubble();
+      clearAskChoices();
+      setAskToolstrip([]);
+      if (!(err && err.name === "AbortError")) {
+        showChatError("Не удалось выполнить запрос.");
+        if (askMode === "ask" && els.chatInput) els.chatInput.value = text;
+      }
+    } finally {
+      if (chatAbort && chatAbort.signal === abortSignal) chatAbort = null;
+      setAskLoading(false);
+      if (els.chatInput) els.chatInput.focus();
+    }
+  }
+
+
+  function renderIssueList(ul, issues, opts) {
+    if (!ul) return;
     ul.innerHTML = "";
     const list = Array.isArray(issues) ? issues : [];
+    const kind = (opts && opts.kind) || "todo";
+    const browseBase = (opts && opts.browseBase) || "";
     if (!list.length) {
+      if (opts && opts.skipEmpty) return;
       const li = document.createElement("li");
       li.className = "issue-empty";
       li.textContent = "no issues";
@@ -953,18 +2236,74 @@
     }
     list.forEach((issue) => {
       const li = document.createElement("li");
-      li.className = "issue-item";
-      const key = document.createElement("span");
+      li.className = `issue-item ${kind}`;
+      const dot = document.createElement("span");
+      dot.className = "issue-dot";
+      const keyText = issue.key || "—";
+      let key;
+      if (browseBase && issue.key) {
+        key = document.createElement("a");
+        key.href = `${browseBase.replace(/\/$/, "")}/${encodeURIComponent(issue.key)}`;
+        key.target = "_blank";
+        key.rel = "noopener noreferrer";
+      } else {
+        key = document.createElement("span");
+      }
       key.className = "issue-key";
-      key.textContent = issue.key || "—";
+      key.textContent = keyText;
       const summary = document.createElement("span");
       summary.className = "issue-summary";
       summary.textContent = issue.summary || "—";
       summary.title = issue.summary || "";
+      li.appendChild(dot);
       li.appendChild(key);
       li.appendChild(summary);
       ul.appendChild(li);
     });
+  }
+
+  function renderUnifiedIssues(jira) {
+    if (!els.issueList) return;
+    const browseBase = (jira && jira.browse_base) || "";
+    const wip = Array.isArray(jira && jira.wip_issues) ? jira.wip_issues : [];
+    const todo = Array.isArray(jira && jira.todo_issues) ? jira.todo_issues : [];
+    els.issueList.innerHTML = "";
+    if (!wip.length && !todo.length) {
+      const li = document.createElement("li");
+      li.className = "issue-empty";
+      li.textContent = "no issues";
+      els.issueList.appendChild(li);
+      return;
+    }
+    const append = (issues, kind) => {
+      issues.forEach((issue) => {
+        const li = document.createElement("li");
+        li.className = `issue-item ${kind}`;
+        const dot = document.createElement("span");
+        dot.className = "issue-dot";
+        let key;
+        if (browseBase && issue.key) {
+          key = document.createElement("a");
+          key.href = `${browseBase.replace(/\/$/, "")}/${encodeURIComponent(issue.key)}`;
+          key.target = "_blank";
+          key.rel = "noopener noreferrer";
+        } else {
+          key = document.createElement("span");
+        }
+        key.className = "issue-key";
+        key.textContent = issue.key || "—";
+        const summary = document.createElement("span");
+        summary.className = "issue-summary";
+        summary.textContent = issue.summary || "—";
+        summary.title = issue.summary || "";
+        li.appendChild(dot);
+        li.appendChild(key);
+        li.appendChild(summary);
+        els.issueList.appendChild(li);
+      });
+    };
+    append(wip, "wip");
+    append(todo, "todo");
   }
 
   // =========================================================================
@@ -1001,22 +2340,28 @@
     els.temp.textContent = `${w.temp ?? "—"}°`;
     els.humidity.textContent = `Hum ${w.hum ?? "—"}%`;
     els.wind.textContent = `${w.wind ?? "—"} m/s`;
+    renderWeatherScene(w);
 
     const s = data.system || {};
     const cpu = Number(s.cpu) || 0;
     const ram = Number(s.ram) || 0;
     const sysTemp = Number(s.temp) || 0;
     els.cpuVal.textContent = `${cpu}%`;
+    setMetricTone(els.cpuVal, "cpu", cpu);
     if (cpu !== lastCpu) {
       els.cpuBar.style.width = `${Math.min(100, cpu)}%`;
       lastCpu = cpu;
     }
-    els.ramVal.textContent = `${s.ram_used_mb ?? 0}/${s.ram_total_mb ?? 0} · ${ram}%`;
+    els.ramVal.textContent = `${ram}%`;
+    els.ramVal.title = `${s.ram_used_mb ?? 0}/${s.ram_total_mb ?? 0} MB`;
+    setMetricTone(els.ramVal, "ram", ram);
     if (ram !== lastRam) {
       els.ramBar.style.width = `${Math.min(100, ram)}%`;
       lastRam = ram;
     }
-    els.fanVal.textContent = `${s.fan ?? 0}%`;
+    const fan = Number(s.fan) || 0;
+    els.fanVal.textContent = `${fan}%`;
+    if (els.fanRow) els.fanRow.classList.remove("hidden");
     els.tempVal.textContent = `${sysTemp}°C`;
     setTempClass(sysTemp);
     els.ipVal.textContent = s.ip || "—";
@@ -1035,38 +2380,36 @@
     if (els.jiraWeekBack) els.jiraWeekBack.textContent = j.week_h ?? "—";
     if (els.jiraMonthBack) els.jiraMonthBack.textContent = j.month_h ?? "—";
     if (els.jiraDayBack) els.jiraDayBack.textContent = j.day_h ?? "—";
-    els.todoLabel.textContent = "To Do";
-    els.wipLabel.textContent = "In Progress";
-    els.jiraTodo.textContent = j.todo ?? "—";
-    els.jiraWip.textContent = j.in_progress ?? "—";
+    if (els.todoLabel) els.todoLabel.textContent = "To Do";
+    if (els.wipLabel) els.wipLabel.textContent = "In Progress";
+    if (els.jiraTodo) els.jiraTodo.textContent = j.todo ?? "—";
+    if (els.jiraWip) els.jiraWip.textContent = j.in_progress ?? "—";
     els.jiraWeek.textContent = j.week_h ?? "—";
     els.jiraMonth.textContent = j.month_h ?? "—";
     els.jiraDay.textContent = j.day_h ?? "—";
-    // Rebuilding compact lists while expanded can reset fullscreen scroll on WebKit.
+    const monthPeriod = j.month_period || "";
+    if (els.jiraMonthPeriod) els.jiraMonthPeriod.textContent = monthPeriod;
+    if (els.jiraMonthPeriodBack) els.jiraMonthPeriodBack.textContent = monthPeriod;
     if (expandMode !== "jira") {
-      renderIssueList(els.todoList, j.todo_issues);
-      renderIssueList(els.wipList, j.wip_issues);
+      renderUnifiedIssues(j);
     }
-    if (!opts.skipMusic) renderMusic(data.music);
     if (expandMode === "system") renderSystemDetail((data.system) || {});
     if (expandMode === "jira") {
       renderJiraBoard((data.jira) || {});
       restoreJiraExpandScroll(scrollBefore);
     }
+    renderOffice(data.office || {});
   }
 
   async function fetchStatus() {
     if (polling) return;
     polling = true;
-    const epoch = musicEpoch;
     try {
       const res = await fetch("/api/status", { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
-      if (epoch !== musicEpoch) return;
-      render(data, { skipMusic: true });
+      render(data);
     } catch (_) {
-      /* keep last frame */
     } finally {
       polling = false;
     }
@@ -1101,27 +2444,6 @@
   }
 
 
-  function startMusicEvents() {
-    if (typeof EventSource === "undefined") return;
-    try {
-      const es = new EventSource("/api/music/events");
-      es.onmessage = (ev) => {
-        try {
-          const music = JSON.parse(ev.data);
-          // Always apply switching updates so Next spinner can clear.
-          if (musicBusy && !musicNextLoading) return;
-          if (musicBusy && musicNextLoading && music.switching) {
-            /* keep waiting */
-          }
-          renderMusic(music);
-        } catch (_) {}
-      };
-      es.onerror = () => {
-        /* browser will reconnect */
-      };
-    } catch (_) {}
-  }
-
   function resumeLive() {
     fetchStatus();
     schedulePoll(POLL_MS);
@@ -1148,17 +2470,6 @@
     { once: false, passive: true }
   );
 
-  if (els.musicVolume) {
-    els.musicVolume.addEventListener("pointerdown", () => { volumeDragging = true; });
-    const endDrag = () => { volumeDragging = false; };
-    els.musicVolume.addEventListener("pointerup", endDrag);
-    els.musicVolume.addEventListener("pointercancel", endDrag);
-    els.musicVolume.addEventListener("change", endDrag);
-    els.musicVolume.addEventListener("input", () => {
-      pushVolume(els.musicVolume.value);
-    });
-  }
-
   const brand = $("brandReload") || document.querySelector(".brand-pill");
   if (brand) {
     const hardReload = () => {
@@ -1173,11 +2484,6 @@
     });
   }
 
-  document.querySelectorAll("[data-action]").forEach((btn) => {
-    btn.addEventListener("click", () => musicAction(btn.getAttribute("data-action"), btn));
-  });
-
-
   document.querySelectorAll("[data-expand]").forEach((panel) => {
     panel.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) {
@@ -1186,20 +2492,15 @@
         return;
       }
       const name = panel.getAttribute("data-expand");
-      // Music interactive controls never toggle expand
-      if (name === "music" && e.target.closest("[data-action], .music-volume, .music-volume-range, .music-dock, button, input, a")) {
+      if (!name) return;
+      if (expandMode === name) return;
+      if (name === "chat" && e.target.closest(".chat-dock, .ask-thread, .ask-images, .ask-actions, .ask-orb, .chat-identity, .chat-settings, .chat-head-actions, .ask-choices, button, textarea, input, a, .ask-shot")) {
         return;
       }
-      if (e.target.closest("button, input, a")) return;
-
-      if (expandMode === name) {
-        // Close on chrome; keep scroll areas / music controls interactive
-        if (e.target.closest(".system-detail, .jira-board-full, .music-dock, [data-action], .music-volume")) {
-          return;
-        }
-        closeExpand();
+      if (name === "office" && e.target.closest(".office-actions, .office-list, .office-stats, .office-host, .office-host-stats, .office-mode, .office-env, button, textarea")) {
         return;
       }
+      if (e.target.closest("button, input, textarea, a")) return;
       openExpand(name);
     });
   });
@@ -1209,17 +2510,148 @@
       closeExpand();
     });
   });
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeExpand();
+  document.addEventListener("click", (e) => {
+    if (e.target.closest("#officeEnvClose")) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeOfficeEnv();
+      return;
+    }
+    if (e.target.closest("#officeEnvSave")) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveOfficeEnv(false);
+      return;
+    }
+    if (e.target.closest("#officeEnvSaveRestart")) {
+      e.preventDefault();
+      e.stopPropagation();
+      saveOfficeEnv(true);
+      return;
+    }
+    const envBtn = e.target.closest("[data-office-env]");
+    if (envBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openOfficeEnv(envBtn.getAttribute("data-office-env") || "");
+      return;
+    }
+    const modeBtn = e.target.closest("[data-legacy-mode]");
+    if (modeBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      const mode = modeBtn.getAttribute("data-legacy-mode");
+      const next = mode !== "remote";
+      if (next === legacyMarkups && !officeBusy) {
+        syncLegacyModeUi();
+        return;
+      }
+      legacyMarkups = next;
+      syncLegacyModeUi();
+      officeAction("set-legacy-mode", "legacy", { legacy_markups: legacyMarkups });
+      return;
+    }
+    const btn = e.target.closest("[data-office-action]");
+    if (!btn) return;
+    e.preventDefault();
+    e.stopPropagation();
+    officeAction(btn.getAttribute("data-office-action"), btn.getAttribute("data-office-id") || "all");
   });
-  document.querySelectorAll("#block-music [data-action], #block-music .music-volume, #block-music input").forEach((el) => {
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      if (els.askLightbox && !els.askLightbox.classList.contains("hidden")) {
+        closeAskLightbox();
+        return;
+      }
+      if (chatSettingsOpen) {
+        setChatSettingsOpen(false);
+        return;
+      }
+      closeExpand();
+    }
+  });
+  document.addEventListener("pointerdown", (e) => {
+    if (!chatSettingsOpen) return;
+    if (e.target.closest("#chatSettings") || e.target.closest("#chatSettingsBtn")) return;
+    setChatSettingsOpen(false);
+  });
+  if (els.askLightbox) {
+    els.askLightbox.addEventListener("click", (e) => {
+      if (e.target === els.askLightbox || e.target === els.askLightboxClose) {
+        closeAskLightbox();
+      }
+    });
+  }
+  if (els.askLightboxClose) {
+    els.askLightboxClose.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      closeAskLightbox();
+    });
+  }
+  document.querySelectorAll("#block-chat button, #block-chat textarea").forEach((el) => {
+    if (el.closest("#chatSettings") || el.classList.contains("chat-seg-btn")) return;
     el.addEventListener("click", (e) => e.stopPropagation());
     el.addEventListener("pointerdown", (e) => e.stopPropagation());
   });
 
+  if (els.chatSend) els.chatSend.addEventListener("click", () => sendAsk("ask"));
+  if (els.chatClear) els.chatClear.addEventListener("click", clearAsk);
+  if (els.chatSettingsBtn) {
+    els.chatSettingsBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      setChatSettingsOpen(!chatSettingsOpen);
+    });
+  }
+  if (els.chatFontSeg) {
+    els.chatFontSeg.querySelectorAll("[data-fs]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        applyChatFont(btn.getAttribute("data-fs"));
+      });
+      btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+    });
+  }
+  if (els.chatModelSeg) {
+    els.chatModelSeg.querySelectorAll("[data-llm]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        switchLlm(btn.getAttribute("data-llm"));
+      });
+      btn.addEventListener("pointerdown", (e) => e.stopPropagation());
+    });
+  }
+  if (els.chatSettings) {
+    els.chatSettings.addEventListener("click", (e) => e.stopPropagation());
+    els.chatSettings.addEventListener("pointerdown", (e) => e.stopPropagation());
+  }
+  if (els.chatInput) {
+    els.chatInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendAsk("ask");
+      }
+    });
+  }
+  if (els.askActions) {
+    els.askActions.querySelectorAll("[data-ask-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        sendAsk(btn.getAttribute("data-ask-mode"));
+      });
+    });
+  }
 
-  applyPixelShift();
-  scheduleShift();
-  startMusicEvents();
+  if (els.stage) {
+    els.stage.style.setProperty("--sx", "0px");
+    els.stage.style.setProperty("--sy", "0px");
+  }
+  loadChatFont();
+  clearAskThread();
+  setOrbState("idle");
+  loadChatHistory();
+  refreshLlmInfo();
   resumeLive();
 })();

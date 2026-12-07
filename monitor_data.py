@@ -21,7 +21,21 @@ TIMEZONE = os.getenv("TIMEZONE", "Asia/Almaty")
 JIRA_REFRESH = int(os.getenv("JIRA_REFRESH", 300))
 WEATHER_REFRESH = int(os.getenv("WEATHER_REFRESH", 600))
 IP_REFRESH = 60
-DATA_REFRESH = 5
+DATA_REFRESH = 15
+TOP_PROCS_REFRESH = 30
+OFFICE_AGENT_URL = (os.getenv("OFFICE_AGENT_URL") or "http://100.102.192.24:8788").rstrip("/")
+OFFICE_REFRESH = int(os.getenv("OFFICE_REFRESH", 8))
+EMPTY_OFFICE = {
+    "ok": False,
+    "error": "sadu unreachable",
+    "apps": [],
+    "host": "",
+    "hostname": "",
+    "projects": "",
+    "host_stats": {},
+    "legacy_markups": True,
+    "legacy_mode": "markups",
+}
 
 _PLACEHOLDER_OWM_KEYS = {"YOUR_OPENWEATHERMAP_KEY", "your_api_key_here", ""}
 
@@ -32,6 +46,8 @@ EMPTY_JIRA = {
     "week_h": "--",
     "month_h": "--",
     "day_h": "--",
+    "month_period": "",
+    "browse_base": "",
     "ok": False,
     "sprint_name": "",
     "todo_label": "To Do",
@@ -56,10 +72,13 @@ class MonitorData:
         self.cache: dict[str, Any] = {"ip": "127.0.0.1"}
         self._last_ip_time = 0.0
         self._last_data_update = 0.0
+        self._last_top_procs = 0.0
+        self._top_procs_cache: list = []
         self._lock = threading.Lock()
         self._started = False
+        self.office: dict[str, Any] = dict(EMPTY_OFFICE)
+        self.last_office_time = 0.0
 
-    # -- Jira -----------------------------------------------------------
     def update_jira_cache(self) -> None:
         stats = self.jira_client.fetch_stats()
         with self._lock:
@@ -69,6 +88,8 @@ class MonitorData:
                 "week_h": stats.get("week_h", "--"),
                 "month_h": stats.get("month_h", "--"),
                 "day_h": stats.get("day_h", "--"),
+                "month_period": stats.get("month_period") or "",
+                "browse_base": stats.get("browse_base") or "",
                 "ok": bool(stats.get("ok")),
                 "sprint_name": stats.get("sprint_name") or "",
                 "todo_label": stats.get("todo_label") or "To Do",
@@ -79,7 +100,6 @@ class MonitorData:
             }
             self.last_jira_time = time.time()
 
-    # -- Weather ----------------------------------------------------------
     def update_weather_cache(self) -> None:
         if not OWM_API_KEY or OWM_API_KEY in _PLACEHOLDER_OWM_KEYS:
             self.last_weather_time = time.time()
@@ -103,7 +123,6 @@ class MonitorData:
         except Exception:
             pass
 
-    # -- System / oled_config ----------------------------------------------
     def update_data_cache(self) -> None:
         now = time.time()
         if now - self._last_ip_time >= IP_REFRESH or self.cache.get("ip") == "127.0.0.1":
@@ -117,10 +136,94 @@ class MonitorData:
             self.scroll_text_active = scroll_txt
             self._oled_config.clear_scrolling_text()
 
-        self.cache.update(system_snapshot(include_top_procs=True, top_procs_limit=5))
+        include_top = (now - self._last_top_procs) >= TOP_PROCS_REFRESH or not self._top_procs_cache
+        snap = system_snapshot(include_top_procs=include_top, top_procs_limit=5)
+        if include_top:
+            self._top_procs_cache = list(snap.get("top_procs") or [])
+            self._last_top_procs = now
+        else:
+            snap["top_procs"] = list(self._top_procs_cache)
+        self.cache.update(snap)
         self._last_data_update = now
 
-    # -- Background loops ---------------------------------------------------
+    def update_office_cache(self, force: bool = False) -> None:
+        now = time.time()
+        if not force and now - self.last_office_time < OFFICE_REFRESH and self.office:
+            return
+        payload = dict(EMPTY_OFFICE)
+        try:
+            r = requests.get(f"{OFFICE_AGENT_URL}/api/office/apps", timeout=3)
+            if r.ok:
+                data = r.json() if r.content else {}
+                if isinstance(data, dict):
+                    hostname = data.get("hostname") or data.get("host") or ""
+                    host_stats = data.get("host_stats") if isinstance(data.get("host_stats"), dict) else {}
+                    payload = {
+                        "ok": bool(data.get("ok", True)),
+                        "error": data.get("error") or "",
+                        "apps": list(data.get("apps") or []),
+                        "host": hostname,
+                        "hostname": hostname,
+                        "projects": data.get("projects") or "",
+                        "host_stats": host_stats,
+                        "legacy_markups": bool(data.get("legacy_markups", True)),
+                        "legacy_mode": data.get("legacy_mode") or ("markups" if data.get("legacy_markups", True) else "remote"),
+                    }
+                else:
+                    payload = {"ok": False, "error": "bad payload", "apps": []}
+            else:
+                payload = {"ok": False, "error": f"http {r.status_code}", "apps": []}
+        except Exception as exc:
+            payload = {"ok": False, "error": "sadu unreachable", "apps": [], "detail": str(exc)[:120]}
+        with self._lock:
+            self.office = payload
+            self.last_office_time = time.time()
+
+    def office_action(
+        self,
+        action: str,
+        app_id: str | None = None,
+        legacy_markups: bool | None = None,
+        content: str | None = None,
+    ) -> dict[str, Any]:
+        body: dict[str, Any] = {"action": action}
+        if app_id:
+            body["id"] = app_id
+        if legacy_markups is not None:
+            body["legacy_markups"] = bool(legacy_markups)
+        if content is not None:
+            body["content"] = content
+        try:
+            timeout = 120 if action == "sync" else 45 if action in ("set-llm", "get-llm") else 30
+            r = requests.post(
+                f"{OFFICE_AGENT_URL}/api/office/action",
+                json=body,
+                timeout=timeout,
+            )
+            data = r.json() if r.content else {}
+            if not isinstance(data, dict):
+                data = {"ok": False, "error": "bad payload"}
+            if action not in ("get-llm", "set-llm"):
+                self.update_office_cache(force=True)
+                with self._lock:
+                    office = self.office or {}
+                    if data.get("apps") is None:
+                        data["apps"] = list(office.get("apps") or [])
+                    if data.get("host_stats") is None:
+                        data["host_stats"] = dict(office.get("host_stats") or {})
+                    if data.get("hostname") is None and data.get("host") is None:
+                        data["hostname"] = office.get("hostname") or office.get("host") or ""
+                        data["host"] = data["hostname"]
+                    if data.get("projects") is None:
+                        data["projects"] = office.get("projects") or ""
+                    if data.get("legacy_markups") is None:
+                        data["legacy_markups"] = office.get("legacy_markups", True)
+                    if data.get("legacy_mode") is None:
+                        data["legacy_mode"] = office.get("legacy_mode") or "markups"
+            return data
+        except Exception as exc:
+            return {"ok": False, "error": "sadu unreachable", "detail": str(exc)[:160]}
+
     def _net_loop(self) -> None:
         while True:
             try:
@@ -129,6 +232,8 @@ class MonitorData:
                     self.update_weather_cache()
                 if now - self.last_jira_time >= JIRA_REFRESH:
                     self.update_jira_cache()
+                if now - self.last_office_time >= OFFICE_REFRESH:
+                    self.update_office_cache()
             except Exception:
                 pass
             time.sleep(5)
@@ -153,11 +258,11 @@ class MonitorData:
         with self._lock:
             self.scroll_text_active = ""
 
-    # -- Public snapshot -------------------------------------------------
     def snapshot(self) -> dict:
         with self._lock:
             weather = dict(self.weather)
             jira = dict(self.jira)
+            office = dict(self.office)
             scroll = self.scroll_text_active
         conf = dict(self.cache.get("conf") or {})
         c = self.cache
@@ -188,5 +293,6 @@ class MonitorData:
             },
             "weather": weather,
             "jira": jira,
+            "office": office,
             "music": music_bridge.snapshot(),
         }

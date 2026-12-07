@@ -1,19 +1,40 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" class="h-full">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="screen-orientation" content="landscape" />
   <meta name="theme-color" content="#0a1012" />
   <title>SADU OS — Monitor</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="/vendor/tailwind.js"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
+      --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+      --color-sadu-bg: #0a1012;
+      --color-sadu-surface: #121a1d;
+      --color-sadu-elevated: #182125;
+      --color-sadu-line: #2a363b;
+      --color-sadu-text: #e8f0f2;
+      --color-sadu-muted: #8b9a9f;
+      --color-sadu-accent: #4fd1c5;
+      --color-sadu-ok: #3ddc84;
+      --color-sadu-warn: #f0b429;
+      --color-sadu-bad: #ff5d5d;
+    }
+  </style>
   <link rel="stylesheet" href="/style.css" />
 </head>
-<body>
+<body class="h-full overflow-hidden bg-sadu-bg font-sans text-sadu-text antialiased">
   <div id="power-off" class="power-off hidden" aria-hidden="true">
-    <span>SADU OS</span>
+    <span class="font-display tracking-[0.2em]">SADU OS</span>
   </div>
 
   <div id="scroll-banner" class="scroll-banner hidden" aria-live="polite">
@@ -21,126 +42,174 @@
   </div>
 
   <div id="stage" class="stage">
-    <header class="topbar">
+    <header class="topbar rounded-2xl border border-sadu-line/80 bg-sadu-surface/90 px-3 py-2 shadow-[0_10px_40px_rgba(0,0,0,0.25)] backdrop-blur-md">
       <div class="brand-pill" id="brandReload" role="button" tabindex="0" title="Reload">
         <span class="dot"></span>
-        <span class="brand-name">SADU OS</span>
+        <span class="brand-name font-display">SADU</span>
       </div>
       <div class="clock-inline">
-        <span class="clock-time" id="clockTime">--:--</span>
+        <span class="clock-time font-display" id="clockTime">--:--</span>
         <span class="clock-meta" id="city">—</span>
       </div>
-      <div class="weather-inline">
-        <span class="weather-temp" id="temp">—°</span>
-        <span class="cond" id="cond">—</span>
-        <span class="wvalue" id="humidity">—</span>
-        <span class="wvalue" id="wind">—</span>
+      <div class="weather-shell">
+        <div class="weather-scene mode-fallback" id="weatherScene" aria-label="Погода">
+          <span class="weather-sun"></span>
+          <span class="weather-cloud weather-cloud-a"></span>
+          <span class="weather-cloud weather-cloud-b"></span>
+          <span class="weather-rain"></span>
+          <span class="weather-snow"></span>
+          <span class="weather-mist"></span>
+          <span class="weather-flash"></span>
+          <div class="weather-lottie" id="weatherLottie" aria-hidden="true"></div>
+        </div>
+        <div class="weather-inline">
+          <span class="weather-temp font-display" id="temp">—°</span>
+          <span class="cond" id="cond">—</span>
+          <span class="weather-extra">
+            <span class="wvalue" id="humidity">—</span>
+            <span class="wvalue" id="wind">—</span>
+          </span>
+        </div>
       </div>
     </header>
 
-    <section class="panel system" id="block-system" data-expand="system">
-      <button type="button" class="panel-close" data-close aria-label="Close">×</button>
-      <div class="panel-flip">
-        <div class="face face-front">
-          <div class="panel-head">
-            <span class="widget-title">System</span>
-            <span class="meta-ip" id="ipVal">—</span>
-          </div>
-          <div class="bars-row">
-            <div class="bar-row">
-              <div class="bar-label-row">
-                <span class="bar-label">CPU</span>
-                <span class="bar-value" id="cpuVal">0%</span>
+    <aside class="col-status">
+      <section class="panel system" id="block-system" data-expand="system">
+        <button type="button" class="panel-close" data-close aria-label="Close">×</button>
+        <div class="panel-flip">
+          <div class="face face-front">
+            <div class="panel-head">
+              <span class="widget-title">System</span>
+              <span class="meta-ip" id="ipVal">—</span>
+            </div>
+            <div class="metric-list">
+              <div class="metric-row">
+                <span class="metric-label">CPU</span>
+                <span class="metric-value font-display" id="cpuVal">0%</span>
+                <div class="metric-bar"><i class="bar-fill cpu" id="cpuBar" style="width:0%"></i></div>
               </div>
-              <div class="bar-track"><div class="bar-fill cpu" id="cpuBar" style="width:0%"></div></div>
-            </div>
-            <div class="bar-row">
-              <div class="bar-label-row">
-                <span class="bar-label">RAM</span>
-                <span class="bar-value" id="ramVal">0%</span>
+              <div class="metric-row">
+                <span class="metric-label">RAM</span>
+                <span class="metric-value font-display" id="ramVal">0%</span>
+                <div class="metric-bar"><i class="bar-fill ram" id="ramBar" style="width:0%"></i></div>
               </div>
-              <div class="bar-track"><div class="bar-fill ram" id="ramBar" style="width:0%"></div></div>
+              <div class="metric-row" id="tempItem">
+                <span class="metric-label">Temp</span>
+                <span class="metric-value font-display" id="tempVal">0°C</span>
+                <div class="metric-bar metric-bar--ghost"></div>
+              </div>
+              <div class="metric-row hidden" id="fanRow">
+                <span class="metric-label">Fan</span>
+                <span class="metric-value font-display" id="fanVal">0%</span>
+                <div class="metric-bar metric-bar--ghost"></div>
+              </div>
             </div>
           </div>
-          <div class="sys-meta">
-            <div class="meta-item">
-              <div class="meta-label">Fan</div>
-              <div class="meta-value" id="fanVal">0%</div>
+          <div class="face face-back">
+            <div class="panel-head face-back-head">
+              <span class="widget-title">System</span>
+              <span class="meta-ip" id="ipValBack">—</span>
             </div>
-            <div class="meta-item temp-ok" id="tempItem">
-              <div class="meta-label">Temp</div>
-              <div class="meta-value" id="tempVal">0°C</div>
+            <div class="system-detail" id="systemDetail">
+              <div class="detail-grid" id="systemDetailGrid"></div>
+              <div class="detail-section">
+                <div class="detail-title">Top processes</div>
+                <table class="proc-table">
+                  <thead><tr><th>PID</th><th>Name</th><th>CPU</th><th>MEM</th></tr></thead>
+                  <tbody id="procTableBody"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-        <div class="face face-back">
-          <div class="panel-head face-back-head">
-            <span class="widget-title">System</span>
-            <span class="meta-ip" id="ipValBack">—</span>
-          </div>
-          <div class="system-detail" id="systemDetail">
-            <div class="detail-grid" id="systemDetailGrid"></div>
-            <div class="detail-section">
-              <div class="detail-title">Top processes</div>
-              <table class="proc-table">
-                <thead><tr><th>PID</th><th>Name</th><th>CPU</th><th>MEM</th></tr></thead>
-                <tbody id="procTableBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="panel music idle" id="block-music" data-expand="music">
-      <button type="button" class="panel-close" data-close aria-label="Close">×</button>
-      <div class="panel-flip panel-flip--single">
-        <div class="face face-front face-front--music">
-          <div class="music-ambient" id="musicAmbient" aria-hidden="true"></div>
-          <div class="music-error hidden" id="musicError" role="status" aria-live="polite"></div>
-          <div class="music-now">
-            <img class="music-cover" id="musicCover" alt="" width="96" height="96" hidden />
-            <div class="music-meta">
-              <div class="music-title" id="musicTitle">Nothing playing</div>
-              <div class="music-sub">
-                <span class="music-artist" id="musicArtist">Yandex Music</span>
-                <span class="music-time music-playing" id="musicProgress">0:00 / 0:00</span>
-              </div>
-              <div class="music-device" id="musicDevice" hidden></div>
-              <div class="music-track music-playing" aria-hidden="true">
-                <div class="music-track-fill" id="musicTrackFill" style="width:0%"></div>
-              </div>
+      <section class="panel office" id="block-office" data-expand="office">
+        <button type="button" class="panel-close" data-close aria-label="Close">×</button>
+        <div class="panel-flip">
+          <div class="face face-front">
+            <div class="panel-head">
+              <span class="widget-title">Office</span>
+              <span class="office-summary font-display" id="officeSummary">—</span>
             </div>
+            <ul class="office-front-list" id="officeFrontList" aria-label="app statuses"></ul>
+            <div class="office-host-line" id="officeHostFront">—</div>
+            <div class="office-error hidden" id="officeError"></div>
           </div>
-          <div class="music-dock">
-            <div class="music-volume music-playing">
-              <svg class="music-vol-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M3 10v4h4l5 5V5L7 10H3zm13.5 2a3.5 3.5 0 0 0-1.8-3.05v6.1A3.5 3.5 0 0 0 16.5 12zM14 3.23v2.06a6.5 6.5 0 0 1 0 13.42v2.06a8.5 8.5 0 0 0 0-17.54z"/></svg>
-              <input type="range" class="music-volume-range" id="musicVolume" min="0" max="100" step="1" value="70" aria-label="Volume" />
-              <span class="music-volume-val" id="musicVolumeVal">70</span>
+          <div class="face face-back">
+            <div class="panel-head face-back-head">
+              <span class="widget-title">Office fronts</span>
+              <span class="meta-ip" id="officeSummaryBack">—</span>
             </div>
-            <div class="music-controls music-playing">
-              <button type="button" class="music-icon-btn" id="btnStop" data-action="stop" aria-label="Stop">
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/></svg>
-              </button>
-              <button type="button" class="music-icon-btn" id="btnPause" data-action="pause" aria-label="Pause">
-                <svg id="iconPause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg>
-                <svg id="iconPlay" class="hidden" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>
-              </button>
-              <button type="button" class="music-icon-btn" id="btnNext" data-action="next" aria-label="Next">
-                <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zm9-12v12h2V6h-2z"/></svg>
-              </button>
+            <div class="office-host" id="officeHost">—</div>
+            <div class="office-host-stats" id="officeHostStats">
+              <div class="bars-row office-bars">
+                <div class="bar-row">
+                  <div class="bar-label-row">
+                    <span class="bar-label">CPU</span>
+                    <span class="bar-value font-display" id="officeCpuVal">0%</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill cpu" id="officeCpuBar" style="width:0%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label-row">
+                    <span class="bar-label">RAM</span>
+                    <span class="bar-value font-display" id="officeRamVal">0%</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill ram" id="officeRamBar" style="width:0%"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-label-row">
+                    <span class="bar-label">Disk</span>
+                    <span class="bar-value font-display" id="officeDiskVal">0%</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill disk" id="officeDiskBar" style="width:0%"></div></div>
+                </div>
+                <div class="bar-row" id="officeGpuRow">
+                  <div class="bar-label-row">
+                    <span class="bar-label" id="officeGpuLabel">GPU</span>
+                    <span class="bar-value font-display" id="officeGpuVal">—</span>
+                  </div>
+                  <div class="bar-track"><div class="bar-fill gpu" id="officeGpuBar" style="width:0%"></div></div>
+                </div>
+              </div>
+              <div class="office-host-chips" id="officeHostChips"></div>
             </div>
-            <div class="music-controls music-idle-only">
-              <button type="button" class="music-wave-btn" id="btnWave" data-action="wave">My Wave</button>
+            <div class="office-stats" id="officeStats" aria-label="status counts"></div>
+            <div class="office-mode" id="officeMode">
+              <span class="office-mode-label">Legacy</span>
+              <div class="office-mode-seg" role="group" aria-label="Legacy markups">
+                <button type="button" class="office-mode-btn is-active" data-legacy-mode="markups">Markups</button>
+                <button type="button" class="office-mode-btn" data-legacy-mode="remote">Fast</button>
+              </div>
             </div>
-          </div>
-          <div class="music-lyrics" id="musicLyrics" hidden aria-live="polite">
-            <div class="music-lyrics-empty" id="musicLyricsEmpty">Текст недоступен</div>
-            <div class="music-lyrics-list" id="musicLyricsList"></div>
+            <div class="office-actions" id="officeActions">
+              <button type="button" class="office-chip" data-office-action="start" data-office-id="all">Start all</button>
+              <button type="button" class="office-chip" data-office-action="restart" data-office-id="all">Restart all</button>
+              <button type="button" class="office-chip" data-office-action="stop" data-office-id="all">Stop all</button>
+              <button type="button" class="office-chip office-chip-muted" data-office-action="sync" data-office-id="all">Sync deps</button>
+            </div>
+            <div class="office-error hidden" id="officeErrorBack"></div>
+            <ul class="office-list" id="officeList"></ul>
+            <div class="office-env hidden" id="officeEnv" aria-hidden="true">
+              <div class="office-env-head">
+                <div class="office-env-titles">
+                  <span class="widget-title" id="officeEnvTitle">.env</span>
+                  <span class="office-env-path" id="officeEnvPath">—</span>
+                </div>
+                <button type="button" class="office-chip office-chip-muted" id="officeEnvClose">Close</button>
+              </div>
+              <textarea class="office-env-editor" id="officeEnvEditor" spellcheck="false" autocomplete="off"></textarea>
+              <div class="office-env-msg hidden" id="officeEnvMsg"></div>
+              <div class="office-env-actions">
+                <button type="button" class="office-chip" id="officeEnvSave">Save</button>
+                <button type="button" class="office-chip" id="officeEnvSaveRestart">Save &amp; restart</button>
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </aside>
 
     <section class="panel jira" id="block-jira" data-expand="jira">
       <button type="button" class="panel-close" data-close aria-label="Close">×</button>
@@ -152,36 +221,23 @@
               <span class="sprint-name" id="sprintName"></span>
             </div>
             <div class="jira-hours">
-              <div class="hour-chip">
-                <span class="hour-label">Day</span>
-                <span class="hour-value" id="jiraDay">—</span>
+              <div class="hour-day">
+                <span class="hour-value hour-value--lg font-display" id="jiraDay">—</span>
+                <span class="hour-label">today</span>
               </div>
-              <div class="hour-chip">
-                <span class="hour-label">Week</span>
-                <span class="hour-value" id="jiraWeek">—</span>
-              </div>
-              <div class="hour-chip">
-                <span class="hour-label">Month</span>
-                <span class="hour-value" id="jiraMonth">—</span>
+              <div class="hour-side">
+                <div class="hour-line"><span class="hour-value font-display" id="jiraWeek">—</span> <span class="hour-label">week</span></div>
+                <div class="hour-line"><span class="hour-value font-display" id="jiraMonth">—</span> <span class="hour-label">month</span> <span class="hour-period" id="jiraMonthPeriod"></span></div>
               </div>
             </div>
           </div>
-          <div class="jira-lists">
-            <div class="issue-col todo">
-              <div class="issue-col-head">
-                <span id="todoLabel">To Do</span>
-                <span class="issue-count" id="jiraTodo">0</span>
-              </div>
-              <ul class="issue-list" id="todoList"></ul>
-            </div>
-            <div class="issue-col wip">
-              <div class="issue-col-head">
-                <span id="wipLabel">WIP</span>
-                <span class="issue-count" id="jiraWip">0</span>
-              </div>
-              <ul class="issue-list" id="wipList"></ul>
-            </div>
-          </div>
+          <ul class="issue-list issue-list--unified" id="issueList"></ul>
+          <span class="hidden" id="todoLabel">To Do</span>
+          <span class="hidden" id="wipLabel">WIP</span>
+          <span class="hidden" id="jiraTodo">0</span>
+          <span class="hidden" id="jiraWip">0</span>
+          <ul class="hidden" id="todoList"></ul>
+          <ul class="hidden" id="wipList"></ul>
         </div>
         <div class="face face-back">
           <div class="jira-head face-back-head">
@@ -190,21 +246,72 @@
               <span class="sprint-name" id="sprintNameBack"></span>
             </div>
             <div class="jira-hours">
-              <div class="hour-chip">
-                <span class="hour-label">Day</span>
-                <span class="hour-value" id="jiraDayBack">—</span>
+              <div class="hour-day">
+                <span class="hour-value hour-value--lg font-display" id="jiraDayBack">—</span>
+                <span class="hour-label">today</span>
               </div>
-              <div class="hour-chip">
-                <span class="hour-label">Week</span>
-                <span class="hour-value" id="jiraWeekBack">—</span>
-              </div>
-              <div class="hour-chip">
-                <span class="hour-label">Month</span>
-                <span class="hour-value" id="jiraMonthBack">—</span>
+              <div class="hour-side">
+                <div class="hour-line"><span class="hour-value font-display" id="jiraWeekBack">—</span> <span class="hour-label">week</span></div>
+                <div class="hour-line"><span class="hour-value font-display" id="jiraMonthBack">—</span> <span class="hour-label">month</span> <span class="hour-period" id="jiraMonthPeriodBack"></span></div>
               </div>
             </div>
           </div>
           <div class="jira-board-full" id="jiraBoardFull"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel chat" id="block-chat" data-expand="chat">
+      <button type="button" class="panel-close" data-close aria-label="Close">×</button>
+      <div class="panel-flip panel-flip--single">
+        <div class="face face-front face-front--chat">
+          <div class="chat-head">
+            <span class="widget-title">Assistant</span>
+            <div class="chat-head-actions">
+              <button type="button" class="chat-clear" id="chatClear">Clear</button>
+              <button type="button" class="chat-settings-btn" id="chatSettingsBtn" aria-label="Settings" aria-expanded="false" aria-controls="chatSettings">⚙</button>
+            </div>
+          </div>
+          <div class="chat-settings hidden" id="chatSettings" role="dialog" aria-label="Assistant settings">
+            <div class="chat-settings-row">
+              <span class="chat-settings-label">Модель</span>
+              <div class="chat-seg" id="chatModelSeg" role="group" aria-label="Model">
+                <button type="button" class="chat-seg-btn" data-llm="4b">4B</button>
+                <button type="button" class="chat-seg-btn" data-llm="9b">9B</button>
+              </div>
+            </div>
+            <p class="chat-settings-meta" id="chatModelMeta">—</p>
+            <div class="chat-settings-row">
+              <span class="chat-settings-label">Размер</span>
+              <div class="chat-seg" id="chatFontSeg" role="group" aria-label="Font size">
+                <button type="button" class="chat-seg-btn" data-fs="12">12</button>
+                <button type="button" class="chat-seg-btn" data-fs="16">16</button>
+                <button type="button" class="chat-seg-btn" data-fs="20">20</button>
+                <button type="button" class="chat-seg-btn" data-fs="24">24</button>
+              </div>
+            </div>
+          </div>
+          <div class="chat-error hidden" id="chatError" role="status" aria-live="polite"></div>
+          <div class="ask-thread empty" id="askThread" data-empty="Спроси что угодно" aria-live="polite"></div>
+          <div class="ask-images hidden" id="askImages" aria-live="polite"></div>
+          <div class="ask-toolstrip hidden" id="askToolstrip" aria-live="polite"></div>
+          <div class="chat-thinking hidden" id="chatThinking" role="status" aria-live="polite">
+            <div class="chat-thinking-main">
+              <span class="chat-thinking-label" id="chatThinkingLabel">Думаю...</span>
+              <span class="chat-thinking-dots" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </span>
+            </div>
+            <div class="chat-thinking-sub" id="chatThinkingSub">Готовлю ответ</div>
+            <div class="chat-thinking-bar" aria-hidden="true"><span id="chatThinkingBar"></span></div>
+          </div>
+          <div class="ask-actions hidden" id="askActions"></div>
+          <div class="chat-dock">
+            <textarea class="chat-input" id="chatInput" rows="1" placeholder="Спроси что угодно" enterkeyhint="send"></textarea>
+            <button type="button" class="chat-send" id="chatSend">Ask</button>
+          </div>
         </div>
       </div>
     </section>
@@ -213,6 +320,13 @@
   <video id="keepAwakeVideo" class="keep-awake-video" playsinline muted loop preload="auto" aria-hidden="true">
     <source src="/keepawake.mp4" type="video/mp4" />
   </video>
+
+  <div class="ask-lightbox hidden" id="askLightbox" aria-hidden="true">
+    <button type="button" class="ask-lightbox-close" id="askLightboxClose" aria-label="Close">×</button>
+    <img class="ask-lightbox-img" id="askLightboxImg" alt="screenshot" />
+  </div>
+
+  <div class="ask-orb idle hidden" id="assistantOrb" aria-hidden="true"></div>
 
   <script src="/app.js"></script>
 </body>

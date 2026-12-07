@@ -358,10 +358,10 @@ class JiraClient:
                     seconds = int(wl.get("timeSpentSeconds") or 0)
                     if wl_date >= month_date:
                         month_seconds += seconds
-                        if wl_date >= week_date:
-                            week_seconds += seconds
-                        if day_date and wl_date >= day_date:
-                            day_seconds += seconds
+                    if wl_date >= week_date:
+                        week_seconds += seconds
+                    if day_date and wl_date >= day_date:
+                        day_seconds += seconds
                 start_at += len(data.get("worklogs", []))
                 if start_at >= int(data.get("total", 0)):
                     break
@@ -419,33 +419,27 @@ class JiraClient:
             )
             month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
             day_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
-            month_str = month_start.strftime("%Y-%m-%d")
-            day_str = day_start.strftime("%Y-%m-%d")
+            range_start = min(week_start, month_start)
+            range_str = range_start.strftime("%Y-%m-%d")
 
             account_id = self._myself_account_id()
-            issue_keys = self._search_keys(
-                f'worklogAuthor = currentUser() AND worklogDate >= "{month_str}"'
+            all_keys = self._search_keys(
+                f'worklogAuthor = currentUser() AND worklogDate >= "{range_str}"'
             )
-            day_keys = self._search_keys(
-                f'worklogAuthor = currentUser() AND worklogDate >= "{day_str}"'
-            )
-            # day_keys is a subset of issue_keys in practice (same JQL, wider
-            # date range), but dedupe explicitly so an issue's worklog is
-            # never summed twice - that previously double-counted every
-            # worklog on an issue touched today, roughly doubling day/week
-            # totals.
-            all_keys = list(dict.fromkeys(issue_keys + day_keys))
             week_seconds, month_seconds, day_seconds = self._sum_worklogs(
                 all_keys, account_id, week_start, month_start, day_start
             )
 
             columns_out = columns if board_id else []
+            month_period = f"{month_start.strftime('%b')} {month_start.day}–{now.day}"
             return {
                 "todo": str(todo),
                 "in_progress": str(in_progress),
                 "week_h": format_hours(week_seconds),
                 "month_h": format_hours(month_seconds),
                 "day_h": format_hours(day_seconds),
+                "month_period": month_period,
+                "browse_base": f"{self.base_url}/browse" if self.base_url else "",
                 "ok": True,
                 "error": None,
                 "todo_label": todo_label,

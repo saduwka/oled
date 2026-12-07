@@ -4,3 +4,6 @@ __pycache__/
 *.backup
 .venv/
 *.pyc
+
+static/shots/
+memory.json

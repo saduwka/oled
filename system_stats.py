@@ -22,13 +22,37 @@ DEFAULT_OLED_CONFIG = {"power": "on", "forced_screen": "-1", "scrolling_text": "
 
 def get_ip() -> str:
     try:
-        return (
-            subprocess.check_output("hostname -I | cut -d' ' -f1", shell=True)
+        raw = (
+            subprocess.check_output("hostname -I", shell=True)
             .decode("utf-8")
-            .strip()
+            .split()
         )
     except Exception:
         return "127.0.0.1"
+
+    def rank(ip: str) -> int:
+        parts = ip.split(".")
+        if len(parts) != 4:
+            return 90
+        try:
+            a, b = int(parts[0]), int(parts[1])
+        except ValueError:
+            return 90
+        if a == 127:
+            return 99
+        if a == 172 and 16 <= b <= 31:
+            return 80
+        if a == 192 and b == 168:
+            return 0
+        if a == 10:
+            return 1
+        if a == 100:
+            return 20
+        return 40
+
+    if not raw:
+        return "127.0.0.1"
+    return sorted(raw, key=rank)[0]
 
 
 def get_cpu_temp() -> float:
@@ -41,9 +65,24 @@ def get_cpu_temp() -> float:
 
 def get_fan_speed() -> int:
     try:
+        hwmon = "/sys/class/hwmon"
+        for name in os.listdir(hwmon):
+            base = os.path.join(hwmon, name)
+            try:
+                with open(os.path.join(base, "name"), "r") as f:
+                    if f.read().strip() != "pwmfan":
+                        continue
+                with open(os.path.join(base, "pwm1"), "r") as f:
+                    pwm = int(f.read().strip())
+                return max(0, min(100, round(pwm * 100 / 255)))
+            except Exception:
+                continue
+    except Exception:
+        pass
+    try:
         with open("/sys/class/thermal/cooling_device0/cur_state", "r") as f:
             state = int(f.read().strip())
-        state_map = {0: 0, 1: 50, 2: 75, 3: 100, 4: 100}
+        state_map = {0: 0, 1: 45, 2: 60, 3: 80, 4: 100}
         return state_map.get(state, 0)
     except Exception:
         return 0
