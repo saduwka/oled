@@ -73,19 +73,40 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 }
 
 
-.stage {
+.dash {
     width: 100vw;
     height: 100dvh;
     padding: var(--pad);
     display: grid;
-    grid-template-columns: 280px minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-rows: minmax(0, 1fr);
+    gap: var(--gap);
+    box-sizing: border-box;
+}
+.stage {
+    width: auto;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr);
     grid-template-areas:
-        "header header header"
-        "status work assistant";
+        "header header"
+        "status work";
     gap: var(--gap);
     transform: translate(var(--sx), var(--sy));
     transition: transform 0.2s linear;
+}
+#block-chat {
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+}
+.chat-fab,
+.chat-backdrop {
+    display: none;
 }
 
 .topbar {
@@ -320,7 +341,6 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 }
 
 .panel.jira { grid-area: work; }
-.panel.chat { grid-area: assistant; }
 
 .panel {
     position: relative;
@@ -923,15 +943,17 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 }
 .stage.expand-system .panel.system > .panel-close,
 .stage.expand-jira .panel.jira > .panel-close,
-.stage.expand-chat .panel.chat > .panel-close,
-.stage.expand-office .panel.office > .panel-close { display: grid; place-items: center; }
+.stage.expand-office .panel.office > .panel-close,
+.dash:has(.stage.expand-chat) #block-chat > .panel-close,
+body.chat-drawer-open #block-chat > .panel-close { display: grid; place-items: center; }
 .stage.expand-system .panel.system .panel-head,
 .stage.expand-system .panel.system .face-back-head,
 .stage.expand-jira .panel.jira .jira-head,
 .stage.expand-jira .panel.jira .face-back-head,
 .stage.expand-office .panel.office .panel-head,
 .stage.expand-office .panel.office .face-back-head,
-.stage.expand-chat .panel.chat .chat-head {
+.dash:has(.stage.expand-chat) #block-chat .chat-head,
+body.chat-drawer-open #block-chat .chat-head {
     padding-right: calc(var(--close-size) + var(--close-gap) + 6px);
 }
 .stage.expand-system .col-status,
@@ -941,12 +963,18 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 .stage.expand-system .panel.system,
 .stage.expand-office .panel.office { flex: 1; min-height: 0; }
 .stage.expand-jira .panel.jira { grid-area: 2 / 1 / 3 / 3; z-index: 2; }
-.stage.expand-chat .panel.chat { grid-area: 2 / 1 / -1 / -1; z-index: 2; }
 .stage.expand-jira .col-status,
-.stage.expand-chat .col-status,
-.stage.expand-chat .panel.jira,
 .stage.expand-system .panel.jira,
 .stage.expand-office .panel.jira { display: none !important; }
+.dash:has(.stage.expand-chat) {
+    grid-template-columns: 1fr;
+}
+.dash:has(.stage.expand-chat) #stage {
+    display: none;
+}
+.dash:has(.stage.expand-chat) #block-chat {
+    z-index: 2;
+}
 
 .panel-flip {
     position: relative; flex: 1; min-height: 0;
@@ -1157,14 +1185,17 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     font-family: var(--font-display);
     letter-spacing: 0.2em;
 }
-.stage.expand-office {
-    grid-template-columns: 280px minmax(0, 1fr) 300px;
+.stage.expand-office,
+.stage.expand-system,
+.stage.expand-jira {
+    grid-template-columns: 280px minmax(0, 1fr);
 }
 .office-stat.is-zero .office-stat-value { color: var(--muted); }
 
 @media (max-width: 1200px), (max-height: 900px) {
     :root { --fs-xl: 44px; --fs-lg: 20px; --gap: 10px; --pad: 8px; }
-    .stage { grid-template-columns: 240px minmax(0, 1fr) minmax(280px, 340px); }
+    .dash { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+    .stage { grid-template-columns: 240px minmax(0, 1fr); }
 }
 
 @media (max-width: 900px), (orientation: portrait) {
@@ -1186,19 +1217,16 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
         min-height: 100dvh;
         background: var(--bg);
     }
+    body.chat-drawer-open {
+        overflow: hidden;
+        height: 100dvh;
+    }
 
-    .stage {
+    .dash {
+        display: block;
         width: 100%;
         height: auto;
         min-height: 100dvh;
-        overflow: auto;
-        grid-template-columns: 1fr;
-        grid-template-rows: auto;
-        grid-template-areas:
-            "header"
-            "status"
-            "work"
-            "assistant";
         padding:
             max(var(--pad), env(safe-area-inset-top))
             max(var(--pad), env(safe-area-inset-right))
@@ -1206,11 +1234,88 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
             max(var(--pad), env(safe-area-inset-left));
     }
 
+    .stage {
+        width: 100%;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto;
+        grid-template-areas:
+            "header"
+            "status"
+            "work";
+        padding: 0;
+    }
+
     .stage.expand-office,
     .stage.expand-system,
-    .stage.expand-jira,
-    .stage.expand-chat {
+    .stage.expand-jira {
         grid-template-columns: 1fr;
+    }
+
+    .chat-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 44;
+        background: rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+    }
+    body.chat-drawer-open .chat-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    body.chat-drawer-open .chat-backdrop.hidden {
+        display: block;
+    }
+
+    .chat-fab {
+        display: grid;
+        place-items: center;
+        position: fixed;
+        right: max(16px, env(safe-area-inset-right));
+        bottom: max(16px, env(safe-area-inset-bottom));
+        z-index: 40;
+        width: 56px;
+        height: 56px;
+        border: 0;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        cursor: pointer;
+    }
+    .chat-fab-icon {
+        font-size: 22px;
+        line-height: 1;
+    }
+    body.chat-drawer-open .chat-fab {
+        display: none;
+    }
+
+    #block-chat {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: 100vw;
+        height: 100dvh;
+        z-index: 45;
+        margin: 0;
+        border-radius: 0;
+        transform: translateX(100%);
+        transition: transform 0.25s ease;
+        padding:
+            max(14px, env(safe-area-inset-top))
+            max(14px, env(safe-area-inset-right))
+            max(14px, env(safe-area-inset-bottom))
+            max(14px, env(safe-area-inset-left));
+    }
+    body.chat-drawer-open #block-chat {
+        transform: translateX(0);
     }
 
     .topbar {
@@ -1271,8 +1376,7 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 
     .panel.system,
     .panel.office,
-    .panel.jira,
-    .panel.chat {
+    .panel.jira {
         flex: 0 0 auto;
         height: auto;
         min-height: 0;
@@ -1301,17 +1405,32 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
         gap: 10px;
     }
 
-    .panel.chat {
-        min-height: 320px;
+    #block-chat.panel.chat {
         display: flex;
         flex-direction: column;
         overflow: hidden;
+        height: 100dvh;
+        min-height: 100dvh;
     }
 
-    .panel.chat .panel-flip,
-    .panel.chat .face-front--chat {
+    #block-chat .panel-flip,
+    #block-chat .face-front--chat {
         flex: 1 1 auto;
         min-height: 0;
+        height: auto;
+    }
+
+    #block-chat .ask-thread {
+        flex: 1 1 auto;
+        max-height: none;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    #block-chat .chat-dock {
+        position: relative;
+        bottom: auto;
+        flex-shrink: 0;
     }
 
     .office-front-list {
@@ -1326,17 +1445,9 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
         overflow: auto;
     }
 
-    .ask-thread {
-        flex: 1 1 auto;
-        max-height: 42dvh;
-        min-height: 120px;
-        overflow: auto;
-    }
-
     .stage.expand-system .col-status,
     .stage.expand-office .col-status,
-    .stage.expand-jira .panel.jira,
-    .stage.expand-chat .panel.chat {
+    .stage.expand-jira .panel.jira {
         grid-area: auto;
         width: 100%;
         min-height: min(72dvh, 720px);
@@ -1344,8 +1455,7 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
 
     .stage.expand-system .panel.system,
     .stage.expand-office .panel.office,
-    .stage.expand-jira .panel.jira,
-    .stage.expand-chat .panel.chat {
+    .stage.expand-jira .panel.jira {
         flex: 1 1 auto;
         min-height: min(72dvh, 720px);
     }
@@ -1354,14 +1464,6 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     .stage.expand-office .panel.office .panel-flip {
         flex: 1 1 auto;
         min-height: 0;
-    }
-
-    .stage.expand-system .panel.chat,
-    .stage.expand-office .panel.chat,
-    .stage.expand-jira .panel.chat {
-        display: flex !important;
-        flex: 0 0 auto;
-        min-height: 320px;
     }
 
     .office-bars { grid-template-columns: 1fr 1fr; }
@@ -1409,12 +1511,6 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     }
     .issue-key { grid-column: 2; }
     .issue-summary { grid-column: 2; }
-
-    .chat-dock {
-        position: sticky;
-        bottom: max(6px, env(safe-area-inset-bottom));
-        z-index: 3;
-    }
 
     .ask-quick {
         gap: 8px;

@@ -108,6 +108,9 @@
     assistantOrb: $("assistantOrb"),
     askActions: $("askActions"),
     keepAwakeVideo: $("keepAwakeVideo"),
+    chatFab: $("chatFab"),
+    chatBackdrop: $("chatBackdrop"),
+    dash: $("dash"),
   };
 
   const CHAT_FS_KEY = "sadu-chat-fs";
@@ -609,8 +612,57 @@
     }
   }
 
+  const chatMq = window.matchMedia("(max-width: 900px), (orientation: portrait)");
+  let chatDrawerOpen = false;
+
+  function isMobileChat() {
+    return chatMq.matches;
+  }
+
+  function openChatDrawer() {
+    if (!els.blockChat) return;
+    chatDrawerOpen = true;
+    document.body.classList.add("chat-drawer-open");
+    if (els.chatBackdrop) {
+      els.chatBackdrop.classList.remove("hidden");
+      els.chatBackdrop.setAttribute("aria-hidden", "false");
+    }
+    if (els.chatFab) els.chatFab.setAttribute("aria-expanded", "true");
+    els.blockChat.setAttribute("aria-hidden", "false");
+    if (els.chatInput) {
+      setTimeout(() => els.chatInput.focus(), 220);
+    }
+  }
+
+  function closeChatDrawer() {
+    chatDrawerOpen = false;
+    document.body.classList.remove("chat-drawer-open");
+    if (els.chatBackdrop) {
+      els.chatBackdrop.classList.add("hidden");
+      els.chatBackdrop.setAttribute("aria-hidden", "true");
+    }
+    if (els.chatFab) els.chatFab.setAttribute("aria-expanded", "false");
+    if (els.blockChat) els.blockChat.setAttribute("aria-hidden", isMobileChat() ? "true" : "false");
+    if (els.chatInput) els.chatInput.blur();
+  }
+
+  function syncChatShellMode() {
+    if (!isMobileChat()) {
+      closeChatDrawer();
+      if (els.blockChat) els.blockChat.setAttribute("aria-hidden", "false");
+      return;
+    }
+    if (!chatDrawerOpen && els.blockChat) {
+      els.blockChat.setAttribute("aria-hidden", "true");
+    }
+  }
+
   function openExpand(name) {
     if (!name || !els.stage || expandBusy) return;
+    if (name === "chat" && isMobileChat()) {
+      openChatDrawer();
+      return;
+    }
     if (expandMode === name) return;
     clearExpandAnim();
     const prev = expandMode;
@@ -2508,11 +2560,22 @@
     panel.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) {
         e.stopPropagation();
-        closeExpand();
+        if (chatDrawerOpen && panel.id === "block-chat") {
+          closeChatDrawer();
+        } else {
+          closeExpand();
+        }
         return;
       }
       const name = panel.getAttribute("data-expand");
       if (!name) return;
+      if (name === "chat" && isMobileChat()) {
+        if (e.target.closest(".chat-dock, .ask-thread, .ask-images, .ask-actions, .ask-quick, .ask-orb, .chat-identity, .chat-settings, .chat-head-actions, .ask-choices, button, textarea, input, a, .ask-shot, .panel-close")) {
+          return;
+        }
+        openChatDrawer();
+        return;
+      }
       if (expandMode === name) return;
       if (name === "chat" && e.target.closest(".chat-dock, .ask-thread, .ask-images, .ask-actions, .ask-quick, .ask-orb, .chat-identity, .chat-settings, .chat-head-actions, .ask-choices, button, textarea, input, a, .ask-shot")) {
         return;
@@ -2527,9 +2590,30 @@
   document.querySelectorAll("[data-close]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (chatDrawerOpen && btn.closest("#block-chat")) {
+        closeChatDrawer();
+        return;
+      }
       closeExpand();
     });
   });
+  if (els.chatFab) {
+    els.chatFab.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openChatDrawer();
+    });
+  }
+  if (els.chatBackdrop) {
+    els.chatBackdrop.addEventListener("click", (e) => {
+      e.preventDefault();
+      closeChatDrawer();
+    });
+  }
+  const onChatMq = () => syncChatShellMode();
+  if (chatMq.addEventListener) chatMq.addEventListener("change", onChatMq);
+  else if (chatMq.addListener) chatMq.addListener(onChatMq);
+  syncChatShellMode();
   document.addEventListener("click", (e) => {
     if (e.target.closest("#officeEnvClose")) {
       e.preventDefault();
@@ -2585,6 +2669,10 @@
       }
       if (chatSettingsOpen) {
         setChatSettingsOpen(false);
+        return;
+      }
+      if (chatDrawerOpen) {
+        closeChatDrawer();
         return;
       }
       closeExpand();
