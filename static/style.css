@@ -1257,23 +1257,81 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     .weather-extra { display: none !important; }
 
     .col-status {
+        height: auto;
+        min-height: 0;
         gap: var(--gap);
         overflow: visible;
     }
 
     .panel {
         padding: 14px;
+        height: auto;
+        overflow: visible;
     }
 
     .panel.system,
     .panel.office,
     .panel.jira,
     .panel.chat {
+        flex: 0 0 auto;
+        height: auto;
         min-height: 0;
     }
 
-    .panel.jira { min-height: 320px; }
-    .panel.chat { min-height: min(70dvh, 640px); }
+    .panel.system .panel-flip,
+    .panel.office .panel-flip,
+    .panel.jira .panel-flip {
+        flex: 0 0 auto;
+        min-height: auto;
+        height: auto;
+    }
+
+    .panel.system .face,
+    .panel.office .face,
+    .panel.jira .face-front {
+        position: relative;
+        inset: auto;
+        height: auto;
+        overflow: visible;
+    }
+
+    .panel.office .face-front {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .panel.chat {
+        min-height: 320px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .panel.chat .panel-flip,
+    .panel.chat .face-front--chat {
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+
+    .office-front-list {
+        flex: 0 1 auto;
+        max-height: 240px;
+        overflow: auto;
+    }
+
+    .issue-list {
+        flex: 0 1 auto;
+        max-height: 42dvh;
+        overflow: auto;
+    }
+
+    .ask-thread {
+        flex: 1 1 auto;
+        max-height: 42dvh;
+        min-height: 120px;
+        overflow: auto;
+    }
 
     .stage.expand-system .col-status,
     .stage.expand-office .col-status,
@@ -1288,14 +1346,22 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     .stage.expand-office .panel.office,
     .stage.expand-jira .panel.jira,
     .stage.expand-chat .panel.chat {
+        flex: 1 1 auto;
         min-height: min(72dvh, 720px);
+    }
+
+    .stage.expand-system .panel.system .panel-flip,
+    .stage.expand-office .panel.office .panel-flip {
+        flex: 1 1 auto;
+        min-height: 0;
     }
 
     .stage.expand-system .panel.chat,
     .stage.expand-office .panel.chat,
     .stage.expand-jira .panel.chat {
         display: flex !important;
-        min-height: min(52dvh, 480px);
+        flex: 0 0 auto;
+        min-height: 320px;
     }
 
     .office-bars { grid-template-columns: 1fr 1fr; }
