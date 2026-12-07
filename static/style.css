@@ -1140,10 +1140,16 @@ button, .chat-input, .ask-choice, .ask-choice-custom, .office-env-editor {
     gap: 8px;
     flex-shrink: 0;
     justify-content: center;
-    padding: 4px 0 8px;
+    align-content: center;
+    padding: 8px 0 12px;
 }
-.ask-thread.empty ~ .ask-quick { display: flex; }
-.ask-thread:not(.empty) ~ .ask-quick { display: none; }
+.face-front--chat:has(.ask-thread.empty) .ask-quick {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+.face-front--chat:has(.ask-thread:not(.empty)) .ask-quick { display: none; }
+.ask-thread.empty { flex: 0 0 auto; min-height: 0; }
 .power-off-brand {
     font-family: var(--font-display);
     letter-spacing: 0.2em;
