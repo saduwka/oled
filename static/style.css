@@ -1000,7 +1000,7 @@ body.chat-drawer-open #block-chat .chat-head {
 .panel.is-flipped > .panel-flip > .face-back { display: flex; }
 .panel.chat .face, .panel-flip--single .face { position: relative; inset: auto; flex: 1; }
 
-.system-detail, .jira-board-full, .office-list { flex: 1; min-height: 0; overflow: auto; }
+.system-detail, .jira-board-full { flex: 1; min-height: 0; overflow: auto; }
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
 .detail-chip { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 8px 10px; }
 .detail-title {
@@ -1042,9 +1042,13 @@ body.chat-drawer-open #block-chat .chat-head {
     display: flex;
     flex-direction: column;
     gap: 0;
+    flex: 1 1 auto;
+    min-height: 0;
     background: var(--elevated);
     border-radius: var(--radius-sm);
-    overflow: hidden;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
 }
 .office-row {
     padding: 0 12px;
@@ -1168,13 +1172,14 @@ body.chat-drawer-open #block-chat .chat-head {
 
 
 .office-bottom {
-    margin-top: auto;
+    margin-top: 0;
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding-top: 8px;
+    padding-top: 10px;
     border-top: 1px solid var(--line);
+    background: var(--surface);
 }
 .ask-quick {
     display: none;
